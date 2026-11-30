@@ -175,30 +175,32 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   box-shadow: inset 0 0 0 1px var(--khaki-line), 0 4px 16px rgba(33, 33, 33, 0.2);
   transition: transform 320ms var(--ease-out);
 }
-/* before / after label: always visible, so the comparison reads before anyone clicks */
+/* before / after label: large, above and centred on its page, so the comparison reads at a glance. The grid keeps 48px free for it. */
+.grid--tagged { padding-top: 44px; }
 .tile__tag {
-  position: absolute; left: 12px; top: 12px; z-index: 2; padding: 4px 12px; border-radius: 999px;
-  font: 500 13px/20px var(--text); pointer-events: none;
-  background: var(--paper); color: var(--ink-soft); box-shadow: inset 0 0 0 1px var(--khaki-line), 0 4px 16px rgba(33, 33, 33, 0.16);
+  position: absolute; left: 50%; top: -44px; z-index: 2; transform: translateX(-50%); padding: 4px 16px; border-radius: 999px;
+  font: 600 16px/24px var(--text); white-space: nowrap; pointer-events: none;
+  background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink);
 }
-.tile__tag--after { background: var(--ink); color: var(--paper); box-shadow: 0 4px 16px rgba(33, 33, 33, 0.2); }
+.tile__tag--after { background: var(--ink); color: var(--paper); box-shadow: none; }
 /* a page that scrolls in its tile: a fade at the foot says there is more, until the end is reached */
-.tile--inline { cursor: default; }
+.tile--inline { cursor: pointer; } /* the whole page is the click target; it still scrolls with wheel or touch */
 .tile .media--inline {
   overflow-y: auto; overscroll-behavior-y: auto; scrollbar-width: thin; scrollbar-color: var(--khaki-line) transparent;
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
 }
 .tile .media--inline.is-end { -webkit-mask-image: none; mask-image: none; }
-.tile__expand {
-  position: absolute; right: 12px; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border: 0; border-radius: 999px; background: var(--paper); color: var(--ink); cursor: pointer;
-  font: 500 12px/19.2px var(--text); box-shadow: inset 0 0 0 1px var(--khaki-line), 0 4px 16px rgba(33, 33, 33, 0.2);
-  transition: background-color 200ms, transform 320ms var(--ease-out);
+/* "Scroll" hint, bottom centre. Visible only while the page overflows and is untouched; hover/focus hides it, any scroll retires it */
+.tile__hint {
+  position: absolute; left: 50%; bottom: 12px; z-index: 2; display: inline-flex; align-items: center; gap: 4px;
+  padding: 6px 10px 6px 12px; border-radius: 999px; background: var(--ink); color: var(--paper); pointer-events: none;
+  font: 500 12px/19.2px var(--text); box-shadow: 0 4px 16px rgba(33, 33, 33, 0.24);
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out);
 }
-.tile__expand svg { width: 14px; height: 14px; }
-.tile__expand:hover { background: var(--pink-wash); transform: translateY(-2px); }
-.tile__expand:active { transform: scale(0.97); }
+.tile__hint svg { width: 14px; height: 14px; flex: none; animation: hint-bob 1.5s ease-in-out infinite; }
+.tile--inline.can-scroll:not(.is-touched):not(:hover):not(:focus-within) .tile__hint { opacity: 1; transform: translate(-50%, 0); transition-delay: 600ms; }
+@keyframes hint-bob { 0%, 100% { transform: translateY(-2px); } 50% { transform: translateY(3px); } }
 .tile__stack { position: relative; width: 12px; height: 12px; flex: none; }
 .tile__stack::before, .tile__stack::after { content: ""; position: absolute; width: 8px; height: 8px; border: 1.5px solid currentColor; border-radius: 2px; background: var(--paper); }
 .tile__stack::before { top: 0; left: 0; }
@@ -208,9 +210,8 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .tile:focus-visible .media { border-color: #cfcab2; }
 .tile:active { transform: none; box-shadow: 4px 4px 0 0 var(--khaki-shadow); }
 @media (hover: hover) {
-  .tile:not(.tile--inline):hover { transform: translate(-4px, -4px); box-shadow: 16px 14px 0 0 var(--khaki-shadow); }
+  .tile:hover { transform: translate(-4px, -4px); box-shadow: 16px 14px 0 0 var(--khaki-shadow); }
   .tile:hover .media { border-color: #cfcab2; }
-  .wall.is-hover .tile:not(.is-same) { opacity: 0.35; }
 }
 
 /* ---------- Media placeholders (swap for real exports) ---------- */
@@ -342,7 +343,8 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 
 /* ---------- Mobile (Framer ≤809) ---------- */
 @media (max-width: 809px) {
-  :root { --page-x: 20px; --rail-h: 56px; --gap-row: 20px; --gap-col: 12px; --head-to-grid: 24px; --case-gap: 72px; --chapter-gap: 112px; }
+  .grid--tagged { padding-top: 36px; }
+  .tile__tag { top: -36px; padding: 2px 12px; font-size: 14px; line-height: 20px; }  :root { --page-x: 20px; --rail-h: 56px; --gap-row: 20px; --gap-col: 12px; --head-to-grid: 24px; --case-gap: 72px; --chapter-gap: 112px; }
   .site-head { justify-content: space-between; padding: 16px var(--page-x); position: relative; }
   .site-head__brand { display: block; font: 500 18px/28.8px var(--text); text-decoration: none; color: #000; }
   .site-head__menu {
@@ -431,5 +433,6 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
   .media--video:hover::after { animation: none; }
+  .tile__hint svg { animation: none; }
   .tile:hover, .tile:focus-visible { transform: none; }
 }

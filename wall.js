@@ -142,29 +142,43 @@
       box.querySelector('.case__title').textContent = c.title;
       box.querySelector('.case__line').textContent = c.line;
       var grid = box.querySelector('.grid');
+      if (c.assets.some(function (a) { return a.tag; })) grid.classList.add('grid--tagged'); /* room above for the Before / After labels */
       var g = { el: grid, c: c, recs: [] };
 
       c.assets.forEach(function (a, j) {
         var members = membersOf(a);
         var t, expand = null;
         if (a.inline) {
-          /* a page that scrolls in place: the tile is not a button, an Expand control opens the viewer */
+          /* a page that scrolls in place: a div, not a button, because the frame inside it scrolls; clicking it opens the viewer */
           t = document.createElement('div');
           t.className = 'tile tile--inline' + (j === 0 ? ' tile--lead' : '');
           var frame = media(a, false, 'inline');
           frame.tabIndex = 0;
           frame.setAttribute('role', 'region');
-          frame.setAttribute('aria-label', c.id + ' ' + c.title + ', ' + a.l + '. Scroll to see the full page');
+          frame.setAttribute('aria-label', c.id + ' ' + c.title + ', ' + a.l + '. Scroll to see the full page, or press Enter to open it full screen');
           frame.addEventListener('scroll', function () {
             frame.classList.toggle('is-end', frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 4);
+            if (frame.scrollTop > 4) t.classList.add('is-touched');
           }, { passive: true });
           t.appendChild(frame);
-          expand = document.createElement('button');
-          expand.type = 'button';
-          expand.className = 'tile__expand';
-          expand.setAttribute('aria-label', 'Open ' + a.l + ' full screen');
-          expand.innerHTML = '<svg aria-hidden="true"><use href="#i-expand"/></svg><span>Expand</span>';
-          t.appendChild(expand);
+          /* scroll hint, bottom centre: shown only while the page overflows and nobody has touched it. Hover or focus hides it
+             for as long as they are there; any scroll, wheel, touch or key press retires it for good. */
+          var hint = document.createElement('span');
+          hint.className = 'tile__hint';
+          hint.setAttribute('aria-hidden', 'true');
+          hint.innerHTML = '<span>Scroll</span><svg viewBox="0 0 16 16"><path d="M4 6.25 8 10.25l4-4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+          t.appendChild(hint);
+          var fit = function () { t.classList.toggle('can-scroll', frame.scrollHeight > frame.clientHeight + 8); };
+          var pic = frame.querySelector('img');
+          if (pic && !pic.complete) pic.addEventListener('load', fit);
+          if ('ResizeObserver' in window) new ResizeObserver(fit).observe(frame); else fit();
+          ['wheel', 'touchstart', 'keydown'].forEach(function (ev) {
+            frame.addEventListener(ev, function () { t.classList.add('is-touched'); }, { passive: true });
+          });
+          /* a click or tap anywhere on the page opens the viewer (wheel and touch-drag still scroll it); Enter does the same
+             from the keyboard while the arrow keys scroll. The frame is what takes focus back when the viewer closes. */
+          expand = frame;
+          frame.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); open(rec.idx, t); } });
         } else {
           t = document.createElement('button');
           t.type = 'button';
@@ -188,11 +202,9 @@
           t.appendChild(pill);
         }
         var rec = { tile: t, c: c, a: a, members: members, idx: flat.length, focus: expand };
-        (expand || t).addEventListener('click', function () { open(rec.idx, t); });
-        t.addEventListener('pointerenter', function () { group(c.id); hoverVideo(t, true); });
-        t.addEventListener('pointerleave', function () { group(null); hoverVideo(t, false); });
-        t.addEventListener('focus', function () { if (t.matches(':focus-visible')) group(c.id); });
-        t.addEventListener('blur', function () { group(null); });
+        t.addEventListener('click', function () { open(rec.idx, t); });
+        t.addEventListener('pointerenter', function () { hoverVideo(t, true); });
+        t.addEventListener('pointerleave', function () { hoverVideo(t, false); });
         grid.appendChild(t);
         flat.push(rec);
         g.recs.push(rec);
@@ -290,10 +302,6 @@
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(wall);
   else window.addEventListener('resize', layout);
 
-  function group(id) {
-    wall.classList.toggle('is-hover', !!id);
-    flat.forEach(function (r) { r.tile.classList.toggle('is-same', !!id && r.c.id === id); });
-  }
   /* ---------- video autoplay ----------
      A video plays once it is in view. With several in view they take turns in page order: each plays to its end, or for
      TURN ms at most (it picks up where it stopped on its next turn). A lone video in view just loops. Hovering a video
@@ -366,7 +374,6 @@
     if (!caseTick) { caseTick = true; requestAnimationFrame(spyCase); }
     var s = railbar.getBoundingClientRect().top <= 0;
     if (s !== stuck) { stuck = s; railbar.classList.toggle('is-stuck', s); }
-    if (wall.classList.contains('is-hover') && !wall.querySelector('.tile:hover, .tile:focus-visible')) group(null);
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();

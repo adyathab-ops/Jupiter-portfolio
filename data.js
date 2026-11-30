@@ -61,19 +61,19 @@ window.JUPITER = (function () {
   var CASES = [
     { id: '1.1', ch: 1, title: 'Diwali Quest', line: 'Six days of tasks, diyas and up to 5,555 Jewels.',
       tags: ['In-app', 'Story', 'Carousel', 'Placements'],
-      rows: [3, 3], maxH: 440,
+      rows: [4], maxH: 440,
       assets: [
-        /* journey, in order: entry, the quest, the reward pop-up (its 18 unlock cards sit in the viewer, not on the wall) */
+        /* journey, in order: entry, the quest, the reward pop-up (four of its 18 unlock cards, 1, 6, 12 and 18, sit in the viewer, not on the wall) */
         img('11-aw', 'Activation widget', { pill: '+10 adapts', more: [
           img('11-spotlight', 'Spotlight card'), img('11-nba', 'NBA banner'), img('11-offer', 'Offer details banner'),
           img('11-launch', 'Product launch widget'), img('11-notif', 'Notification card'), img('11-rcs', 'RCS banner'),
           img('11-bento-m', 'Bento tile, M'), img('11-bento-l', 'Bento tile, L'), img('11-bento-s', 'Bento tile, S'), img('11-sheet', 'Bottom sheet')] }),
         vid('1-1-quest', 'Quest page, screen recording', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
-        vid('1-1-success', 'Quest reward pop-up, screen recording', { pill: 'All 18 cards', more: [img('11-unlock', 'Unlock cards, 1/18 to 18/18')] }),
-        /* the formats, then the design-process comparison last */
-        img('11-story', 'Instagram story', { pill: '+4 slides', more: [1, 2, 3, 4].map(function (n) { return img('11-slide-' + n, 'Carousel, slide ' + n); }) }),
-        img('11-day-1', 'Day 1 · Govatsa Dwadashi'),
-        img('11-earlier-vs-shipped', 'Activation widget, earlier direction and shipped', { halves: ['Earlier', 'Shipped'] })
+        vid('1-1-success', 'Quest reward pop-up, screen recording', { pill: '+4 unlock cards', more: [
+          img('11-card-1', 'Unlock card, 1 of 18 diyas'), img('11-card-6', 'Unlock card, 6 of 18 diyas'),
+          img('11-card-12', 'Unlock card, 12 of 18 diyas'), img('11-card-18', 'Unlock card, 18 of 18 diyas')] }),
+        /* then the story format */
+        img('11-story', 'Instagram story', { pill: '+4 slides', more: [1, 2, 3, 4].map(function (n) { return img('11-slide-' + n, 'Carousel, slide ' + n); }) })
       ] },
     { id: '1.2', ch: 1, title: 'Jupiter turns 7', line: 'Seven days, seven illustrated islands, ₹777 in Jewels.',
       tags: ['In-app', 'Social', 'Widgets'],
@@ -157,7 +157,7 @@ window.JUPITER = (function () {
       rows: [2], keepRows: true, maxH: 280,
       assets: [
         img('41-bond-set', 'Government and gold bond illustrations, ten in one set'),
-        grp(C('App icon', '41-app-ios', 'iOS'), [C('App icon', '41-app-android', 'Android')])
+        img('41-app-ios', 'App icon')
       ] },
     { id: '4.2', ch: 4, title: 'Error and empty states', line: 'What went wrong, and what to do next.',
       tags: ['Errors', 'Empty'],
@@ -171,8 +171,9 @@ window.JUPITER = (function () {
           C('Error states', '42-err-aadhar', 'Aadhar and PAN not linked'), C('Error states', '42-err-fetch', 'Error fetching data')], { word: 'states' })
       ] },
     /* before / after: side by side on the wall, each labelled, each a full-length page that scrolls inside its tile
-       (`inline`, framed at one phone screen by `r`). Expand opens the viewer; the after's screen recording sits in its strip.
-       `keepRows` holds the pair on one row at every width, `maxH` caps its height. */
+       (`inline`, framed at one phone screen by `r`). A click anywhere on a page opens the viewer; the after's screen recording sits in its strip.
+       `keepRows` holds the pair on one row at every width, `maxH` caps its height. `tag` is the large Before / After label
+       above each page (the grid gets room for it). */
     { id: '5.1', ch: 5, title: 'Salary account rewards', line: 'Earnings, streak bonus and milestones at a glance. Scroll each screen to compare.',
       tags: ['Salary account', 'Rewards'],
       rows: [2], keepRows: true, maxH: 680,
@@ -183,26 +184,26 @@ window.JUPITER = (function () {
       ] },
     { id: '5.2', ch: 5, title: 'Rewards store', line: 'Travel, brand offers and Jewels products, sectioned. Scroll each screen to compare.',
       tags: ['Travel', 'Store', 'Jewels'],
-      rows: [2, 1], keepRows: true, maxH: 680,
+      rows: [2], keepRows: true, maxH: 680,
       assets: [
         img('52-structure', 'Rewards store · Before', { tag: 'Before', r: '540/1170', inline: true }),
         img('52-store', 'Rewards store · After', { tag: 'After', r: '540/1170', inline: true, more: [
-          vid('5-2-store', 'Rewards store · After, screen recording')] }),
-        grp(img('52-section-1', 'Travel with ease · Flights', { cap: 'Flights' }), [
-          img('52-section-2', 'Travel with ease · Hotels', { cap: 'Hotels' }), img('52-section-3', 'Travel with ease · Buses', { cap: 'Buses' })], { word: 'tabs' })
+          vid('5-2-store', 'Rewards store · After, screen recording')] })
       ] },
-    { id: '6.1', ch: 6, title: 'Edge+ welcome kit', line: 'The Edge+ welcome kit, envelope and inserts, front and back.',
-      tags: ['Print', 'Envelope'],
+    /* one case, one row: each kit leads with its front; the back, inserts and envelope open in the viewer's strip */
+    { id: '6.1', ch: 6, title: 'Welcome kits and card', line: 'Two welcome kits and a travel-led card, each led by its front.',
+      tags: ['Print', 'Envelope', 'Card'],
+      rows: [3], maxH: 500,
       assets: [
         grp(img('61-front', 'Edge+ welcome kit · Insert front', { cap: 'Insert, front' }), [
           img('61-back', 'Edge+ welcome kit · Insert back', { cap: 'Insert, back' }),
-          img('61-envelope', 'Edge+ welcome kit · Envelope', { cap: 'Envelope' })])
-      ] },
-    { id: '6.2', ch: 6, title: 'Edge+ card design', line: 'A travel-led card for the Edge+ credit card.',
-      tags: ['Card', 'Travel'],
-      assets: [
+          img('61-envelope', 'Edge+ welcome kit · Envelope', { cap: 'Envelope' })], { word: 'pieces' }),
         grp(img('62-front', 'Edge+ card · front', { cap: 'Front' }), [
-          img('62-back', 'Edge+ card · back', { cap: 'Back' })], { pill: 'Back' })
+          img('62-back', 'Edge+ card · back', { cap: 'Back' })], { pill: 'Back' }),
+        grp(img('63-front', 'Flare debit card kit · Front', { cap: 'Front' }), [
+          img('63-back', 'Flare debit card kit · Back', { cap: 'Back' }),
+          img('63-envelope-front', 'Flare debit card kit · Envelope, front', { cap: 'Envelope, front' }),
+          img('63-envelope-back', 'Flare debit card kit · Envelope, back', { cap: 'Envelope, back' })], { word: 'pieces' })
       ] }
   ];
 
