@@ -2,7 +2,8 @@
    Every tile keeps its asset's own proportions: ratios come from assets/ch1/manifest.js (written by the build script),
    so nothing is cropped or letterboxed. A tile can lead a group: `more` holds its adapts, shown in the viewer's strip,
    and `pill` is the label on the wall tile. `rows` on a case sets how many tiles sit on each desktop row;
-   `matchLast` keeps a lone final-row tile at the height of the row above it.
+   `matchLast` keeps a lone final-row tile at the height of the row above it. `cols` stacks tiles in columns instead:
+   [[0], [1, 2]] is a tall first tile beside two stacked ones, all ending at the same height (`maxH`).
    Asset types: video, img, ba (placeholder for a before / after). Ratios are width/height. */
 window.JUPITER = (function () {
   'use strict';
@@ -22,12 +23,15 @@ window.JUPITER = (function () {
   var dir = function (file) { return 'assets/ch' + file.charAt(0) + '/'; };
   var tall = function (file) { var d = S.img[file]; return !!d && d[1] / d[0] >= 2.5; };
   var img = function (file, l, o) {
-    return Object.assign({ t: 'img', r: size(S.img[file]), nr: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp', tile: dir(file) + 'tile/' + file + '.webp',
-      full: dir(file) + 'viewer/' + file + '.webp', thumb: dir(file) + 'thumb/' + file + '.webp' }, tall(file) ? { scroll: true } : {}, o || {});
+    var IQ = '?v=4'; /* same idea as VQ below: re-exported images keep their names */
+    return Object.assign({ t: 'img', r: size(S.img[file]), nr: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp' + IQ, tile: dir(file) + 'tile/' + file + '.webp' + IQ,
+      full: dir(file) + 'viewer/' + file + '.webp' + IQ, thumb: dir(file) + 'thumb/' + file + '.webp' + IQ }, tall(file) ? { scroll: true } : {}, o || {});
   };
   var vid = function (file, l, o) {
-    return Object.assign({ t: 'video', r: size(S.video[file]), l: l, src: dir(file) + 'motion/' + file + '.mp4',
-      poster: dir(file) + 'motion/' + file + '-poster.webp', thumb: dir(file) + 'motion/' + file + '-poster.webp' }, o || {});
+    /* VQ: the video files keep their names when re-exported, so bump it to make browsers drop a cached older cut */
+    var VQ = '?v=4';
+    return Object.assign({ t: 'video', r: size(S.video[file]), l: l, src: dir(file) + 'motion/' + file + '.mp4' + VQ,
+      poster: dir(file) + 'motion/' + file + '-poster.webp' + VQ, thumb: dir(file) + 'motion/' + file + '-poster.webp' + VQ }, o || {});
   };
 
   /* An ad concept: its 4:5 feed version leads, and the 1:1, 9:16 and 1.91:1 versions are its adapts. */
@@ -57,21 +61,23 @@ window.JUPITER = (function () {
   var CASES = [
     { id: '1.1', ch: 1, title: 'Diwali Quest', line: 'Six days of tasks, diyas and up to 5,555 Jewels.',
       tags: ['In-app', 'Story', 'Carousel', 'Placements'],
-      rows: [3, 2, 1],
+      rows: [3, 3], maxH: 440,
       assets: [
-        vid('1-1-quest', 'Quest page, scrolled', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
-        img('11-day-1', 'Day 1 · Govatsa Dwadashi'),
+        /* journey, in order: entry, the quest, the reward pop-up (its 18 unlock cards sit in the viewer, not on the wall) */
         img('11-aw', 'Activation widget', { pill: '+10 adapts', more: [
           img('11-spotlight', 'Spotlight card'), img('11-nba', 'NBA banner'), img('11-offer', 'Offer details banner'),
           img('11-launch', 'Product launch widget'), img('11-notif', 'Notification card'), img('11-rcs', 'RCS banner'),
           img('11-bento-m', 'Bento tile, M'), img('11-bento-l', 'Bento tile, L'), img('11-bento-s', 'Bento tile, S'), img('11-sheet', 'Bottom sheet')] }),
+        vid('1-1-quest', 'Quest page, screen recording', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
+        vid('1-1-success', 'Quest reward pop-up, screen recording', { pill: 'All 18 cards', more: [img('11-unlock', 'Unlock cards, 1/18 to 18/18')] }),
+        /* the formats, then the design-process comparison last */
         img('11-story', 'Instagram story', { pill: '+4 slides', more: [1, 2, 3, 4].map(function (n) { return img('11-slide-' + n, 'Carousel, slide ' + n); }) }),
-        img('11-unlock', 'Unlock cards, 1/18 to 18/18'),
+        img('11-day-1', 'Day 1 · Govatsa Dwadashi'),
         img('11-earlier-vs-shipped', 'Activation widget, earlier direction and shipped', { halves: ['Earlier', 'Shipped'] })
       ] },
     { id: '1.2', ch: 1, title: 'Jupiter turns 7', line: 'Seven days, seven illustrated islands, ₹777 in Jewels.',
-      tags: ['In-app', 'Social', 'Email', 'Widgets'],
-      rows: [2, 2],
+      tags: ['In-app', 'Social', 'Widgets'],
+      cols: [[0], [1, 2]], maxH: 680,
       assets: [
         vid('1-2-islands', 'Day-by-day islands'),
         img('12-aw-day', 'Activation widget', { pill: '+11 adapts', more: [
@@ -79,12 +85,11 @@ window.JUPITER = (function () {
           img('12-offer', 'Offer details banner'), img('12-launch', 'Product launch widget'), img('12-notif', 'Notification card'),
           img('12-rcs', 'RCS banner'), img('12-bento-m', 'Bento tile, M'), img('12-bento-l', 'Bento tile, L'),
           img('12-bento-s', 'Bento tile, S'), img('12-sheet', 'Bottom sheet')] }),
-        img('12-hero', 'WhatsApp banner', { pill: '+5 slides', more: [1, 2, 3, 4, 5].map(function (n) { return img('12-slide-' + n, 'Carousel, slide ' + n); }) }),
-        img('12-email-after', 'Email, after campaign', { r: '720/1560', inline: true })
+        img('12-hero', 'WhatsApp banner', { pill: '+5 slides', more: [1, 2, 3, 4, 5].map(function (n) { return img('12-slide-' + n, 'Carousel, slide ' + n); }) })
       ] },
     { id: '2.1', ch: 2, title: 'Edge+ acquisition ads', line: 'Eight concepts built for story, feed and landscape.',
       tags: ['Meta', 'Google', '4 formats'],
-      rows: [3, 3, 2],
+      rows: [4, 4],
       assets: [
         ad('21-a', 'Earn 50% rewards on your shopping'),
         ad('21-b', 'Loaded with Delights from Day 1'),
@@ -143,9 +148,9 @@ window.JUPITER = (function () {
           C('This Navratri', '31-l7-email', 'Email, modular page')])
       ] },
     { id: '3.2', ch: 3, title: 'Payment success', line: 'A routine confirmation, made a small win.',
-      tags: ['Pots', 'SIPs'],
+      tags: ['UPI', 'Jewels', 'Auto-invest'],
       assets: [
-        vid('3-2-sip', 'Payment success · Jupiter Pot, looping')
+        vid('3-2-sip', 'Payment success · UPI payment, Jewels and auto-invest, screen recording')
       ] },
     { id: '4.1', ch: 4, title: 'Illustrations', line: 'A flat house style for products and the app icon.',
       tags: ['Bonds', 'App icon'],

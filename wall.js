@@ -215,6 +215,38 @@
       var gap = parseFloat(cs.columnGap) || 0;
       var T = W >= 1000 ? 480 : W >= 700 ? 400 : 340;
       var rs = g.recs.map(function (r) { return ratio(r.a.r); });
+
+      /* `cols` stacks tiles in columns instead of rows: [[0], [1, 2]] is one tall tile beside two stacked ones.
+         Every column ends at the same height (`maxH`, shrunk until it fits); stacked tiles share their column's width.
+         Desktop only. Narrower screens fall through to the justified rows below. */
+      var stacked = !!(g.c.cols && W >= 900);
+      g.el.classList.toggle('grid--cols', stacked);
+      g.el.style.gridTemplateColumns = '';
+      g.recs.forEach(function (r) { r.tile.style.gridColumn = ''; r.tile.style.gridRow = ''; });
+      if (stacked) {
+        var rowGap = parseFloat(cs.rowGap) || 0, cols = g.c.cols;
+        var depth = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+        var colW = function (col, H) {
+          if (col.length === 1) return H * rs[col[0]];
+          var inv = col.reduce(function (s, k) { return s + 1 / rs[k]; }, 0);
+          return (H - rowGap * (col.length - 1)) / inv;
+        };
+        var total = function (H) { return cols.reduce(function (s, c) { return s + colW(c, H); }, 0) + gap * (cols.length - 1); };
+        var H = g.c.maxH || T * 1.3;
+        for (var tries = 0; tries < 80 && total(H) > W; tries++) H *= 0.97;
+        var widths = cols.map(function (c) { return Math.floor(colW(c, H) * 100) / 100; });
+        cols.forEach(function (col, ci) {
+          col.forEach(function (k, si) {
+            var tile = g.recs[k].tile;
+            tile.style.width = widths[ci] + 'px';
+            tile.style.height = (col.length === 1 ? H : widths[ci] / rs[k]) + 'px';
+            tile.style.gridColumn = String(ci + 1);
+            tile.style.gridRow = col.length === 1 && depth > 1 ? '1 / span ' + depth : String(si + 1);
+          });
+        });
+        g.el.style.gridTemplateColumns = widths.map(function (w) { return w + 'px'; }).join(' ');
+        return;
+      }
       var rowH = function (from, n) {
         var sum = 0;
         for (var k = from; k < from + n; k++) sum += rs[k];
@@ -262,10 +294,54 @@
     wall.classList.toggle('is-hover', !!id);
     flat.forEach(function (r) { r.tile.classList.toggle('is-same', !!id && r.c.id === id); });
   }
+  /* ---------- video autoplay ----------
+     A video plays once it is in view. With several in view they take turns in page order: each plays to its end, or for
+     TURN ms at most (it picks up where it stopped on its next turn). A lone video in view just loops. Hovering a video
+     plays it and pauses the rest; when the pointer leaves, the turns carry on where they were. Nothing plays in a
+     background tab, behind the viewer, or when the visitor prefers reduced motion. */
+  var TURN = 8000, SEEN = 0.4;
+  var vids = flat.map(function (r) { return { tile: r.tile, v: r.tile.querySelector('video'), seen: false }; })
+    .filter(function (r) { return r.v; });
+  var turn = null, hov = null, turnTimer = 0;
+  function playVideo(v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+  function settle(advance) {
+    clearTimeout(turnTimer);
+    if (document.hidden || !lb.hidden || reduced()) { vids.forEach(function (r) { if (!r.v.paused) r.v.pause(); }); return; }
+    var inView = vids.filter(function (r) { return r.seen; });
+    if (!hov) {
+      if (!inView.length) turn = null;
+      else if (advance || inView.indexOf(turn) < 0) {
+        var at = turn ? vids.indexOf(turn) : -1;
+        turn = inView.filter(function (r) { return vids.indexOf(r) > at; })[0] || inView[0];
+      }
+    }
+    var now = hov || turn;
+    vids.forEach(function (r) { if (r !== now && !r.v.paused) r.v.pause(); });
+    if (!now) return;
+    var solo = now === hov || inView.length < 2;
+    now.v.loop = solo;
+    playVideo(now.v);
+    if (!solo) turnTimer = setTimeout(function () { settle(true); }, TURN);
+  }
+  vids.forEach(function (r) {
+    r.v.addEventListener('ended', function () { if (r === turn && !hov) settle(true); });
+  });
+  if ('IntersectionObserver' in window) {
+    var vio = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        vids.forEach(function (r) { if (r.tile === e.target) r.seen = e.intersectionRatio >= SEEN; });
+      });
+      settle(false);
+    }, { threshold: [0, SEEN, 1] });
+    vids.forEach(function (r) { vio.observe(r.tile); });
+  }
+  document.addEventListener('visibilitychange', function () { settle(false); });
+  if ('MutationObserver' in window) new MutationObserver(function () { settle(false); }).observe(lb, { attributes: true, attributeFilter: ['hidden'] });
   function hoverVideo(t, on) {
-    var v = t.querySelector('video');
-    if (!v || reduced()) return;
-    if (on) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } else v.pause();
+    var r = vids.filter(function (x) { return x.tile === t; })[0];
+    if (!r) return;
+    if (on) hov = r; else if (hov === r) hov = null;
+    settle(false);
   }
 
   /* ---------- scroll state ---------- */

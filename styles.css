@@ -132,7 +132,7 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .rail__cases a { gap: 0; padding: 8px 10px; font-size: 13px; color: var(--ink-soft); }
 /* only the case in view shows its title; the others show their number, so the rail stays one line */
 .rail__cases em {
-  font-style: normal; max-width: 0; overflow: hidden; opacity: 0;
+  font-style: normal; width: max-content; max-width: 0; overflow: hidden; opacity: 0;
   transition: max-width 420ms var(--ease-out), opacity 240ms, margin 420ms var(--ease-out);
 }
 .rail__cases a[aria-current="true"] em { max-width: 160px; opacity: 1; margin-left: 8px; text-overflow: ellipsis; white-space: nowrap; }
@@ -158,6 +158,8 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .case__title { margin: 0; font: 500 20px/28px var(--display); }
 .case__line { grid-column: 1 / -1; max-width: 60ch; margin: 0; font: 400 16px/25.6px var(--text); color: var(--ink-soft); }
 .grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--gap-row) var(--gap-col); }
+/* a case with `cols`: tall tile beside stacked ones; wall.js sets the column widths and each tile's grid cell */
+.grid--cols { display: grid; justify-content: center; align-items: start; }
 .tile {
   position: relative; display: block; flex: none; padding: 0; border: 0; background: none; cursor: pointer;
   max-width: 100%; border-radius: 16px;
