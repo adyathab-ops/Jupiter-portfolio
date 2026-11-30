@@ -86,6 +86,7 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 }
 .hero__copy { display: grid; justify-items: center; gap: 32px; max-width: 880px; }
 .hero h1 { margin: 0; font: 500 80px/1.08 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
+.hero__logo { display: block; height: 0.8em; width: auto; margin: 0 auto 0.12em; }
 .hero p { margin: 0; max-width: 46ch; font: 400 22px/34px var(--text); color: rgba(255, 245, 245, 0.82); text-wrap: pretty; }
 
 /* ---------- Chapter rail (approved structure) ---------- */

@@ -237,11 +237,15 @@
           i += best;
         }
       }
+      var heights = [];
       rows.forEach(function (row, ri) {
         var h = rowH(row[0], row[1]);
         if (row[1] === 1 && !explicit) h = Math.min(h, T * 1.6);
         else if (ri === rows.length - 1 && h > T * 1.25) h = T * 1.25;
         if (g.c.maxH) h = Math.min(h, g.c.maxH);
+        /* a case with `matchLast` keeps a lone trailing tile at the height of the row above, so it reads as the same card */
+        if (explicit && g.c.matchLast && ri === rows.length - 1 && row[1] === 1 && ri > 0) h = heights[ri - 1];
+        heights[ri] = h;
         for (var k = row[0]; k < row[0] + row[1]; k++) {
           var tile = g.recs[k].tile;
           tile.style.height = h + 'px';

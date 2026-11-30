@@ -1,7 +1,8 @@
 /* All page content lives here.
    Every tile keeps its asset's own proportions: ratios come from assets/ch1/manifest.js (written by the build script),
    so nothing is cropped or letterboxed. A tile can lead a group: `more` holds its adapts, shown in the viewer's strip,
-   and `pill` is the label on the wall tile. `rows` on a case sets how many tiles sit on each desktop row.
+   and `pill` is the label on the wall tile. `rows` on a case sets how many tiles sit on each desktop row;
+   `matchLast` keeps a lone final-row tile at the height of the row above it.
    Asset types: video, img, ba (placeholder for a before / after). Ratios are width/height. */
 window.JUPITER = (function () {
   'use strict';
@@ -79,8 +80,7 @@ window.JUPITER = (function () {
           img('12-rcs', 'RCS banner'), img('12-bento-m', 'Bento tile, M'), img('12-bento-l', 'Bento tile, L'),
           img('12-bento-s', 'Bento tile, S'), img('12-sheet', 'Bottom sheet')] }),
         img('12-hero', 'WhatsApp banner', { pill: '+5 slides', more: [1, 2, 3, 4, 5].map(function (n) { return img('12-slide-' + n, 'Carousel, slide ' + n); }) }),
-        vid('1-2-emails', 'Emails, before and after the campaign', { halves: ['Before campaign', 'After campaign'], pill: 'Full pages', more: [
-          img('12-email-before', 'Email, before campaign', { scroll: true }), img('12-email-after', 'Email, after campaign', { scroll: true })] })
+        img('12-email-after', 'Email, after campaign', { r: '720/1560', inline: true })
       ] },
     { id: '2.1', ch: 2, title: 'Edge+ acquisition ads', line: 'Eight concepts built for story, feed and landscape.',
       tags: ['Meta', 'Google', '4 formats'],
@@ -105,6 +105,7 @@ window.JUPITER = (function () {
       ] },
     { id: '3.1', ch: 3, title: 'Edge+ in the app', line: 'One template, a run of offers, every in-app space.',
       tags: ['Home screen', 'Pop-ups', 'CRM'],
+      rows: [4, 4, 1], matchLast: true,
       assets: [
         grp(C('Free JioHotstar', '31-l1-aw', 'Activation widget'), [
           C('Free JioHotstar', '31-l1-spotlight', 'Spotlight card'), C('Free JioHotstar', '31-l1-launch', 'Product launch widget'),
@@ -148,31 +149,21 @@ window.JUPITER = (function () {
       ] },
     { id: '4.1', ch: 4, title: 'Illustrations', line: 'A flat house style for products and the app icon.',
       tags: ['Bonds', 'App icon'],
+      rows: [2], keepRows: true, maxH: 280,
       assets: [
-        grp(C('Bond illustrations', '41-bond-govt', 'Government bonds'), [
-          C('Bond illustrations', '41-bond-starts', 'Starts at ₹1,000'), C('Bond illustrations', '41-bond-short', 'Short tenure'),
-          C('Bond illustrations', '41-bond-rating', 'Rating A and above'), C('Bond illustrations', '41-bond-five', 'Gold bars'),
-          C('Bond illustrations', '41-bond-12m', 'More than 12 months'), C('Bond illustrations', '41-bond-10k', 'Below ₹10,000'),
-          C('Bond illustrations', '41-bond-coin', 'Below ₹10,000, coin'), C('Bond illustrations', '41-bond-gold-a', 'Gold bonds, bars and 24K badge'),
-          C('Bond illustrations', '41-bond-gold-b', 'Gold bonds, 24K coin')]),
+        img('41-bond-set', 'Government and gold bond illustrations, ten in one set'),
         grp(C('App icon', '41-app-ios', 'iOS'), [C('App icon', '41-app-android', 'Android')])
       ] },
     { id: '4.2', ch: 4, title: 'Error and empty states', line: 'What went wrong, and what to do next.',
       tags: ['Errors', 'Empty'],
+      rows: [2], keepRows: true, maxH: 400,
       assets: [
+        img('42-empty-set', 'Empty and error states, illustrations'),
         grp(C('Error states', '42-err-4', 'Session expired'), [
           C('Error states', '42-err-1', 'Term plan not offered'), C('Error states', '42-err-3', 'Blurry ID'),
           C('Error states', '42-err-5', 'Wrong MPIN'), C('Error states', '42-err-6', 'Something went wrong'),
           C('Error states', '42-err-8', 'Unable to fetch details'), C('Error states', '42-err-9', 'Temporary system issue'),
-          C('Error states', '42-err-aadhar', 'Aadhar and PAN not linked'), C('Error states', '42-err-fetch', 'Error fetching data')], { word: 'states' }),
-        grp(C('Bus search', '42-e31', 'No buses for the route and date'), [
-          C('Bus search', '42-e32', 'Filters hide every bus'), C('Bus search', '42-e33', 'Link opened without route or date'),
-          C('Bus search', '42-e34', 'Bus search fails'), C('Bus search', '42-e21', 'Typed city has no match'),
-          C('Bus search', '42-e41', 'Point or operator search, no match')], { word: 'states' }),
-        grp(C('My trips', '42-e81-upcoming', 'Upcoming tab empty'), [
-          C('My trips', '42-e81-failed', 'Failed tab empty'), C('My trips', '42-e82', 'Trips fail to load')], { word: 'states' }),
-        grp(C('Seats and booking', '42-e61', 'Seat selection has expired'), [
-          C('Seats and booking', '42-e62', 'Points fail to load'), C('Seats and booking', '42-e94', 'Booking details fail to load')], { word: 'states' })
+          C('Error states', '42-err-aadhar', 'Aadhar and PAN not linked'), C('Error states', '42-err-fetch', 'Error fetching data')], { word: 'states' })
       ] },
     /* before / after: side by side on the wall, each labelled, each a full-length page that scrolls inside its tile
        (`inline`, framed at one phone screen by `r`). Expand opens the viewer; the after's screen recording sits in its strip.
