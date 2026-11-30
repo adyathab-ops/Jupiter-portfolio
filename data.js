@@ -21,7 +21,7 @@ window.JUPITER = (function () {
   var dir = function (file) { return 'assets/ch' + file.charAt(0) + '/'; };
   var tall = function (file) { var d = S.img[file]; return !!d && d[1] / d[0] >= 2.5; };
   var img = function (file, l, o) {
-    return Object.assign({ t: 'img', r: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp', tile: dir(file) + 'tile/' + file + '.webp',
+    return Object.assign({ t: 'img', r: size(S.img[file]), nr: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp', tile: dir(file) + 'tile/' + file + '.webp',
       full: dir(file) + 'viewer/' + file + '.webp', thumb: dir(file) + 'thumb/' + file + '.webp' }, tall(file) ? { scroll: true } : {}, o || {});
   };
   var vid = function (file, l, o) {
@@ -53,15 +53,13 @@ window.JUPITER = (function () {
     { n: 6, short: 'Beyond the screen', title: 'Beyond the screen' }
   ];
 
-  var DAYS = ['Govatsa Dwadashi', 'Dhanteras', 'Chhoti Diwali', 'Diwali', 'Govardhan Puja', 'Bhai Dooj'];
-
   var CASES = [
     { id: '1.1', ch: 1, title: 'Diwali Quest', line: 'Six days of tasks, diyas and up to 5,555 Jewels.',
       tags: ['In-app', 'Story', 'Carousel', 'Placements'],
       rows: [3, 2, 1],
       assets: [
         vid('1-1-quest', 'Quest page, scrolled', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
-        img('11-day-1', 'Day 1 · ' + DAYS[0], { pill: '+5 days', more: [2, 3, 4, 5, 6].map(function (n) { return img('11-day-' + n, 'Day ' + n + ' · ' + DAYS[n - 1]); }) }),
+        img('11-day-1', 'Day 1 · Govatsa Dwadashi'),
         img('11-aw', 'Activation widget', { pill: '+10 adapts', more: [
           img('11-spotlight', 'Spotlight card'), img('11-nba', 'NBA banner'), img('11-offer', 'Offer details banner'),
           img('11-launch', 'Product launch widget'), img('11-notif', 'Notification card'), img('11-rcs', 'RCS banner'),
@@ -86,7 +84,7 @@ window.JUPITER = (function () {
       ] },
     { id: '2.1', ch: 2, title: 'Edge+ acquisition ads', line: 'Eight concepts built for story, feed and landscape.',
       tags: ['Meta', 'Google', '4 formats'],
-      rows: [4, 4],
+      rows: [3, 3, 2],
       assets: [
         ad('21-a', 'Earn 50% rewards on your shopping'),
         ad('21-b', 'Loaded with Delights from Day 1'),
@@ -176,17 +174,24 @@ window.JUPITER = (function () {
         grp(C('Seats and booking', '42-e61', 'Seat selection has expired'), [
           C('Seats and booking', '42-e62', 'Points fail to load'), C('Seats and booking', '42-e94', 'Booking details fail to load')], { word: 'states' })
       ] },
-    { id: '5.1', ch: 5, title: 'Salary account rewards', line: 'Earnings, streak bonus and milestones at a glance.',
+    /* before / after: side by side on the wall, each labelled, each a full-length page that scrolls inside its tile
+       (`inline`, framed at one phone screen by `r`). Expand opens the viewer; the after's screen recording sits in its strip.
+       `keepRows` holds the pair on one row at every width, `maxH` caps its height. */
+    { id: '5.1', ch: 5, title: 'Salary account rewards', line: 'Earnings, streak bonus and milestones at a glance. Scroll each screen to compare.',
       tags: ['Salary account', 'Rewards'],
+      rows: [2], keepRows: true, maxH: 680,
       assets: [
-        grp(vid('5-1-final', 'Salary account rewards · scrolled'), [
-          img('51-android', 'Salary account rewards · before', { cap: 'Before' })], { pill: 'Before' })
+        img('51-android', 'Salary account rewards · Before', { tag: 'Before', r: '540/1170', inline: true }),
+        img('51-final', 'Salary account rewards · After', { tag: 'After', r: '540/1170', inline: true, more: [
+          vid('5-1-final', 'Salary account rewards · After, screen recording')] })
       ] },
-    { id: '5.2', ch: 5, title: 'Rewards store', line: 'Travel, brand offers and Jewels products, sectioned.',
+    { id: '5.2', ch: 5, title: 'Rewards store', line: 'Travel, brand offers and Jewels products, sectioned. Scroll each screen to compare.',
       tags: ['Travel', 'Store', 'Jewels'],
+      rows: [2, 1], keepRows: true, maxH: 680,
       assets: [
-        grp(vid('5-2-store', 'Rewards store · scrolled'), [
-          img('52-structure', 'Rewards store · before', { cap: 'Before' })], { pill: 'Before' }),
+        img('52-structure', 'Rewards store · Before', { tag: 'Before', r: '540/1170', inline: true }),
+        img('52-store', 'Rewards store · After', { tag: 'After', r: '540/1170', inline: true, more: [
+          vid('5-2-store', 'Rewards store · After, screen recording')] }),
         grp(img('52-section-1', 'Travel with ease · Flights', { cap: 'Flights' }), [
           img('52-section-2', 'Travel with ease · Hotels', { cap: 'Hotels' }), img('52-section-3', 'Travel with ease · Buses', { cap: 'Buses' })], { word: 'tabs' })
       ] },

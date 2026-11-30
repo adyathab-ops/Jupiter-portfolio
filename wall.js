@@ -10,12 +10,14 @@
 
   function ratio(r) { var p = r.split('/'); return parseFloat(p[0]) / parseFloat(p[1]); }
 
-  /* viewer: true builds the full-size image and, for tall pages, a scrolling frame */
+  /* viewer: true builds the full-size image and, for tall pages, a scrolling frame.
+     viewer: 'inline' does the same on the wall, so a tall page scrolls right in its tile */
   function media(a, dark, viewer) {
     var d = document.createElement('div');
-    d.className = 'media media--' + a.t + (dark ? ' media--dark' : '') + (viewer && a.scroll ? ' media--scroll' : '');
+    d.className = 'media media--' + a.t + (dark ? ' media--dark' : '') + (viewer && a.scroll ? ' media--scroll' : '') + (viewer === 'inline' ? ' media--inline' : '');
     d.style.setProperty('--r', a.r);
     d.style.setProperty('--rn', ratio(a.r));
+    if (a.nr) d.style.setProperty('--nr', a.nr);
     if (a.src && a.t === 'video') {
       var vid = document.createElement('video');
       vid.src = a.src; vid.muted = true; vid.loop = true; vid.playsInline = true; vid.preload = 'none';
@@ -55,28 +57,67 @@
   function membersOf(a) { return [a].concat(a.more || []); }
 
   /* ---------- rail ---------- */
-  var railLinks = D.CH.map(function (c) {
+  /* the active chapter opens to list its cases, so a jump never hides what else the chapter holds */
+  var caseId = function (id) { return 'case-' + id.replace('.', '-'); };
+  function jump(el, pad) {
+    if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - railbar.offsetHeight - (pad || 0) + 1, behavior: reduced() ? 'auto' : 'smooth' });
+  }
+  var caseLinks = [];
+  var railGroups = D.CH.map(function (c) {
+    var grp = document.createElement('div');
+    grp.className = 'rail__group';
+    grp.dataset.ch = c.n;
     var a = document.createElement('a');
+    a.className = 'rail__ch';
     a.href = '#ch-' + c.n;
-    a.dataset.ch = c.n;
     a.innerHTML = '<span>0' + c.n + '</span>';
     a.appendChild(document.createTextNode(c.short));
     a.addEventListener('click', function (e) {
       e.preventDefault();
-      var el = chapterEls[c.n];
-      if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - railbar.offsetHeight + 1, behavior: reduced() ? 'auto' : 'smooth' });
+      jump(chapterEls[c.n]);
       history.replaceState(null, '', '#ch=' + c.n);
     });
-    rail.appendChild(a);
-    return a;
+    grp.appendChild(a);
+    var list = document.createElement('div');
+    list.className = 'rail__cases';
+    D.CASES.filter(function (k) { return k.ch === c.n; }).forEach(function (k) {
+      var ca = document.createElement('a');
+      ca.href = '#' + caseId(k.id);
+      ca.dataset.case = k.id;
+      ca.tabIndex = -1;
+      ca.title = k.title;
+      ca.setAttribute('aria-label', k.id + ' ' + k.title);
+      ca.innerHTML = '<span></span><em></em>';
+      ca.firstChild.textContent = k.id;
+      ca.lastChild.textContent = k.title;
+      ca.addEventListener('click', function (e) {
+        e.preventDefault();
+        var box = document.getElementById(caseId(k.id));
+        if (box) jump(box.querySelector('.case__head'), 32);
+        history.replaceState(null, '', '#' + caseId(k.id));
+      });
+      list.appendChild(ca);
+      caseLinks.push(ca);
+    });
+    grp.appendChild(list);
+    rail.appendChild(grp);
+    return grp;
   });
   function setChapter(n) {
-    railLinks.forEach(function (a) {
-      var on = parseInt(a.dataset.ch, 10) === n;
+    railGroups.forEach(function (g) {
+      var on = parseInt(g.dataset.ch, 10) === n, a = g.firstChild;
+      g.classList.toggle('is-open', on);
+      g.querySelectorAll('.rail__cases a').forEach(function (ca) { ca.tabIndex = on ? 0 : -1; });
       if (on) {
         a.setAttribute('aria-current', 'true');
-        if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: a.offsetLeft - rail.offsetLeft - 4, behavior: reduced() ? 'auto' : 'smooth' });
+        if (rail.scrollWidth > rail.clientWidth) rail.scrollTo({ left: g.offsetLeft - rail.offsetLeft - 4, behavior: reduced() ? 'auto' : 'smooth' });
       } else a.removeAttribute('aria-current');
+    });
+    if (typeof caseEls !== 'undefined' && caseEls) spyCase();
+  }
+  function setCase(id) {
+    caseLinks.forEach(function (ca) {
+      if (ca.dataset.case === id) ca.setAttribute('aria-current', 'true'); else ca.removeAttribute('aria-current');
     });
   }
 
@@ -94,6 +135,8 @@
     cases.forEach(function (c) {
       var box = document.createElement('div');
       box.className = 'case';
+      box.id = caseId(c.id);
+      box.dataset.case = c.id;
       box.innerHTML = '<div class="case__head"><span class="case__id"></span><h3 class="case__title"></h3><p class="case__line"></p></div><div class="grid"></div>';
       box.querySelector('.case__id').textContent = c.id;
       box.querySelector('.case__title').textContent = c.title;
@@ -103,12 +146,40 @@
 
       c.assets.forEach(function (a, j) {
         var members = membersOf(a);
-        var t = document.createElement('button');
-        t.type = 'button';
-        t.className = 'tile' + (j === 0 ? ' tile--lead' : '');
-        t.setAttribute('aria-label', c.id + ' ' + c.title + ', ' + a.l + (members.length > 1 ? ', ' + (a.pill || '+' + (members.length - 1) + ' adapts') : '') + '. Open full screen');
-        t.appendChild(media(a));
-        if (members.length > 1) {
+        var t, expand = null;
+        if (a.inline) {
+          /* a page that scrolls in place: the tile is not a button, an Expand control opens the viewer */
+          t = document.createElement('div');
+          t.className = 'tile tile--inline' + (j === 0 ? ' tile--lead' : '');
+          var frame = media(a, false, 'inline');
+          frame.tabIndex = 0;
+          frame.setAttribute('role', 'region');
+          frame.setAttribute('aria-label', c.id + ' ' + c.title + ', ' + a.l + '. Scroll to see the full page');
+          frame.addEventListener('scroll', function () {
+            frame.classList.toggle('is-end', frame.scrollTop + frame.clientHeight >= frame.scrollHeight - 4);
+          }, { passive: true });
+          t.appendChild(frame);
+          expand = document.createElement('button');
+          expand.type = 'button';
+          expand.className = 'tile__expand';
+          expand.setAttribute('aria-label', 'Open ' + a.l + ' full screen');
+          expand.innerHTML = '<svg aria-hidden="true"><use href="#i-expand"/></svg><span>Expand</span>';
+          t.appendChild(expand);
+        } else {
+          t = document.createElement('button');
+          t.type = 'button';
+          t.className = 'tile' + (j === 0 ? ' tile--lead' : '');
+          t.setAttribute('aria-label', c.id + ' ' + c.title + ', ' + a.l + (members.length > 1 ? ', ' + (a.pill || '+' + (members.length - 1) + ' adapts') : '') + '. Open full screen');
+          t.appendChild(media(a));
+        }
+        if (a.tag) {
+          var tag = document.createElement('span');
+          tag.className = 'tile__tag tile__tag--' + a.tag.toLowerCase();
+          tag.setAttribute('aria-hidden', 'true');
+          tag.textContent = a.tag;
+          t.appendChild(tag);
+        }
+        if (members.length > 1 && !a.inline) {
           var pill = document.createElement('span');
           pill.className = 'tile__pill';
           pill.setAttribute('aria-hidden', 'true');
@@ -116,8 +187,8 @@
           pill.lastChild.textContent = a.pill || '+' + (members.length - 1) + ' adapts';
           t.appendChild(pill);
         }
-        var rec = { tile: t, c: c, a: a, members: members, idx: flat.length };
-        t.addEventListener('click', function () { open(rec.idx, t); });
+        var rec = { tile: t, c: c, a: a, members: members, idx: flat.length, focus: expand };
+        (expand || t).addEventListener('click', function () { open(rec.idx, t); });
         t.addEventListener('pointerenter', function () { group(c.id); hoverVideo(t, true); });
         t.addEventListener('pointerleave', function () { group(null); hoverVideo(t, false); });
         t.addEventListener('focus', function () { if (t.matches(':focus-visible')) group(c.id); });
@@ -149,7 +220,7 @@
         for (var k = from; k < from + n; k++) sum += rs[k];
         return (W - gap * (n - 1)) / sum;
       };
-      var rows = [], i = 0, explicit = !!(g.c.rows && W >= 900);
+      var rows = [], i = 0, explicit = !!(g.c.rows && (W >= 900 || g.c.keepRows));
       if (explicit) {
         g.c.rows.forEach(function (n) { rows.push([i, n]); i += n; });
       } else {
@@ -170,6 +241,7 @@
         var h = rowH(row[0], row[1]);
         if (row[1] === 1 && !explicit) h = Math.min(h, T * 1.6);
         else if (ri === rows.length - 1 && h > T * 1.25) h = T * 1.25;
+        if (g.c.maxH) h = Math.min(h, g.c.maxH);
         for (var k = row[0]; k < row[0] + row[1]; k++) {
           var tile = g.recs[k].tile;
           tile.style.height = h + 'px';
@@ -200,7 +272,18 @@
     Object.keys(chapterEls).forEach(function (k) { io.observe(chapterEls[k]); });
   }
   var stuck = false;
+  /* the case in view: the last one whose header has passed the middle of the screen, else the first of the open chapter */
+  var caseEls = [].slice.call(wall.querySelectorAll('.case')), caseTick = false;
+  function spyCase() {
+    caseTick = false;
+    var mid = window.innerHeight * 0.5, cur = null;
+    caseEls.forEach(function (el) { if (el.querySelector('.case__head').getBoundingClientRect().top < mid) cur = el; });
+    var open = rail.querySelector('.rail__group.is-open'), ch = open ? open.dataset.ch : '1';
+    if (!cur || cur.dataset.case.split('.')[0] !== ch) cur = caseEls.filter(function (el) { return el.dataset.case.split('.')[0] === ch; })[0];
+    if (cur) setCase(cur.dataset.case);
+  }
   function onScroll() {
+    if (!caseTick) { caseTick = true; requestAnimationFrame(spyCase); }
     var s = railbar.getBoundingClientRect().top <= 0;
     if (s !== stuck) { stuck = s; railbar.classList.toggle('is-stuck', s); }
     if (wall.classList.contains('is-hover') && !wall.querySelector('.tile:hover, .tile:focus-visible')) group(null);
@@ -208,6 +291,7 @@
   window.addEventListener('scroll', onScroll, { passive: true });
   onScroll();
   setChapter(1);
+  setCase(D.CASES[0].id);
 
   /* ---------- mobile menu ---------- */
   var head = $('siteHead'), menuBtn = $('menuBtn');
@@ -221,6 +305,37 @@
 
   /* ---------- viewer ---------- */
   var cur = 0, mi = 0;
+  /* On phones a tall page opens as a page: the viewer itself scrolls, full width, with a pinned top bar.
+     A before / after pair gets a switch in that bar that swaps the two at the same relative scroll position. */
+  var phone = window.matchMedia('(max-width: 809px)'), lbSwitch = $('lbSwitch'), lbTop = lb.querySelector('.lb__top');
+  function partner(rec) {
+    if (!rec.a.tag) return null;
+    return flat.filter(function (r) { return r.c === rec.c && r.a.tag && r.a.tag !== rec.a.tag; })[0] || null;
+  }
+  /* how far down the page the reader is, 0 at its top and 1 at its foot, measured at the bottom edge of the pinned bar */
+  function readPos() {
+    var m = lbMedia.firstChild;
+    if (!m || !m.offsetHeight) return 0;
+    var top = m.getBoundingClientRect().top - lb.getBoundingClientRect().top + lb.scrollTop;
+    return Math.max(0, Math.min(1, (lb.scrollTop + lbTop.offsetHeight - top) / m.offsetHeight));
+  }
+  function setPos(p) {
+    var m = lbMedia.firstChild;
+    if (!m) return;
+    var top = m.getBoundingClientRect().top - lb.getBoundingClientRect().top + lb.scrollTop;
+    lb.scrollTop = p > 0 ? top + p * m.offsetHeight - lbTop.offsetHeight : 0;
+  }
+  Array.prototype.forEach.call(lbSwitch.children, function (b) {
+    b.addEventListener('click', function () {
+      var rec = flat[cur], other = partner(rec);
+      if (!other || rec.a.tag === b.dataset.tag) return;
+      var p = readPos();
+      cur = other.idx; mi = 0;
+      render(true);
+      setPos(p);
+    });
+  });
+  phone.addEventListener('change', function () { if (!lb.hidden) render(); });
 
   /* the strip lists the current tile's members at one height, each at its own proportion */
   function buildStrip(rec) {
@@ -246,11 +361,17 @@
     }));
   }
 
-  function render() {
+  function render(keepScroll) {
     var rec = flat[cur];
     var a = rec.members[mi];
     var m = media(a, false, true);
     lbMedia.replaceChildren(m);
+    var page = phone.matches && !!a.scroll;
+    lb.classList.toggle('lb--page', page);
+    var pair = page && mi === 0 ? partner(rec) : null;
+    lbSwitch.hidden = !pair;
+    if (pair) Array.prototype.forEach.call(lbSwitch.children, function (b) { b.setAttribute('aria-pressed', b.dataset.tag === rec.a.tag ? 'true' : 'false'); });
+    if (!keepScroll) lb.scrollTop = 0;
     var v = m.querySelector('video');
     if (v) { v.controls = true; v.preload = 'auto'; if (!reduced()) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
     lbCount.textContent = (cur + 1) + ' / ' + flat.length;
@@ -305,7 +426,7 @@
       document.body.classList.remove('lock');
       lbMedia.style.viewTransitionName = '';
       tile.style.viewTransitionName = 'asset';
-      tile.focus({ preventScroll: true });
+      (flat[cur].focus || tile).focus({ preventScroll: true });
       if (location.hash) history.replaceState(null, '', location.pathname + location.search);
     };
     var t0 = tile.getBoundingClientRect();
@@ -361,7 +482,10 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
-  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb__stage')) requestClose(); });
+  lb.addEventListener('click', function (e) {
+    if (lb.classList.contains('lb--page')) return;
+    if (e.target === lb || e.target.classList.contains('lb__stage')) requestClose();
+  });
 
   /* deep links: #open=7 opens the viewer on that tile (&m=2 picks its member), #ch=4 scrolls to a chapter */
   var dm = /open=(\d+)/.exec(location.hash), dmm = /[&?]m=(\d+)/.exec(location.hash);
