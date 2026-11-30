@@ -14,7 +14,7 @@
      viewer: 'inline' does the same on the wall, so a tall page scrolls right in its tile */
   function media(a, dark, viewer) {
     var d = document.createElement('div');
-    d.className = 'media media--' + a.t + (dark ? ' media--dark' : '') + (viewer && a.scroll ? ' media--scroll' : '') + (viewer === 'inline' ? ' media--inline' : '');
+    d.className = 'media media--' + a.t + (dark ? ' media--dark' : '') + (viewer && a.scroll ? ' media--scroll' : '') + (viewer === 'inline' ? ' media--inline' : '') + (a.round ? ' media--round' : '');
     d.style.setProperty('--r', a.r);
     d.style.setProperty('--rn', ratio(a.r));
     if (a.nr) d.style.setProperty('--nr', a.nr);

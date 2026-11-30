@@ -195,12 +195,12 @@ window.JUPITER = (function () {
       tags: ['Print', 'Envelope', 'Card'],
       rows: [3], maxH: 500,
       assets: [
-        grp(img('61-front', 'Edge+ welcome kit · Insert front', { cap: 'Insert, front' }), [
+        grp(img('61-front', 'Edge+ welcome kit · Insert front', { cap: 'Insert, front', round: true }), [
           img('61-back', 'Edge+ welcome kit · Insert back', { cap: 'Insert, back' }),
           img('61-envelope', 'Edge+ welcome kit · Envelope', { cap: 'Envelope' })], { word: 'pieces' }),
-        grp(img('62-front', 'Edge+ card · front', { cap: 'Front' }), [
+        grp(img('62-front', 'Edge+ card · front', { cap: 'Front', round: true }), [
           img('62-back', 'Edge+ card · back', { cap: 'Back' })], { pill: 'Back' }),
-        grp(img('63-front', 'Flare debit card kit · Front', { cap: 'Front' }), [
+        grp(img('63-front', 'Flare debit card kit · Front', { cap: 'Front', round: true }), [
           img('63-back', 'Flare debit card kit · Back', { cap: 'Back' }),
           img('63-envelope-front', 'Flare debit card kit · Envelope, front', { cap: 'Envelope, front' }),
           img('63-envelope-back', 'Flare debit card kit · Envelope, back', { cap: 'Envelope, back' })], { word: 'pieces' })

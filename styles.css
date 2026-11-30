@@ -166,6 +166,10 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   transition: opacity 320ms var(--ease-out), transform 420ms var(--ease-out), box-shadow 420ms var(--ease-out);
 }
 .tile .media { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto; transition: border-color 200ms; }
+/* videos and cards that carry their own rounded corner: the tile's corner is 10% of its width, the same curve as the asset,
+   so no sliver of page shows at the corners. The tile is the container, so the radius follows its width. */
+.tile { container-type: inline-size; }
+.tile .media--video, .tile .media--round { border-radius: 10cqi; }
 
 /* "+N adapts": the tile leads a group; the rest open in the viewer's strip */
 .tile__pill {
