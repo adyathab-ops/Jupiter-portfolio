@@ -24,7 +24,7 @@ window.JUPITER = (function () {
   var dir = function (file) { return 'assets/ch' + file.charAt(0) + '/'; };
   var tall = function (file) { var d = S.img[file]; return !!d && d[1] / d[0] >= 2.5; };
   var img = function (file, l, o) {
-    var IQ = '?v=7'; /* same idea as VQ below: re-exported images keep their names */
+    var IQ = '?v=8'; /* same idea as VQ below: re-exported images keep their names */
     return Object.assign({ t: 'img', r: size(S.img[file]), nr: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp' + IQ, tile: dir(file) + 'tile/' + file + '.webp' + IQ,
       full: dir(file) + 'viewer/' + file + '.webp' + IQ, thumb: dir(file) + 'thumb/' + file + '.webp' + IQ }, tall(file) ? { scroll: true } : {}, o || {});
   };
@@ -63,18 +63,17 @@ window.JUPITER = (function () {
     { id: '1.1', ch: 1, title: 'Diwali Quest', line: 'A six-day Diwali quest where users completed small daily tasks, lit diyas and unlocked rewards. I planned the campaign, set the art direction and designed and illustrated it.',
       meta: { role: 'Campaign strategy, art direction, design and illustration', credits: ['Motion by Pranav Trehan'], impact: '42K users took part' },
       tags: ['In-app', 'Story', 'Carousel', 'Placements'],
-      rows: [4], maxH: 440,
+      cols: [[0], [1, [2, 3]]], maxH: 720, /* the quest page leads, tall; beside it the entry widget, with the reward pop-up and the story side by side under it */
       assets: [
-        /* journey, in order: entry, the quest, the reward pop-up (four of its 18 unlock cards, 1, 6, 12 and 18, sit in the viewer, not on the wall) */
+        vid('1-1-quest', 'Quest page, screen recording', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
+        /* then the journey: entry, the reward pop-up (four of its 18 unlock cards, 1, 6, 12 and 18, sit in the viewer, not on the wall), and the story format */
         img('11-aw', 'Activation widget', { pill: '+10 adapts', more: [
           img('11-spotlight', 'Spotlight card'), img('11-nba', 'NBA banner'), img('11-offer', 'Offer details banner'),
           img('11-launch', 'Product launch widget'), img('11-notif', 'Notification card'), img('11-rcs', 'RCS banner'),
           img('11-bento-m', 'Bento tile, M'), img('11-bento-l', 'Bento tile, L'), img('11-bento-s', 'Bento tile, S'), img('11-sheet', 'Bottom sheet')] }),
-        vid('1-1-quest', 'Quest page, screen recording', { pill: 'Full page', more: [img('11-quest-full', 'Quest page, full length', { scroll: true })] }),
         vid('1-1-success', 'Quest reward pop-up, screen recording', { pill: '+4 unlock cards', more: [
           img('11-card-1', 'Unlock card, 1 of 18 diyas'), img('11-card-6', 'Unlock card, 6 of 18 diyas'),
           img('11-card-12', 'Unlock card, 12 of 18 diyas'), img('11-card-18', 'Unlock card, 18 of 18 diyas')] }),
-        /* then the story format */
         img('11-story', 'Instagram story', { pill: '+4 slides', more: [1, 2, 3, 4].map(function (n) { return img('11-slide-' + n, 'Carousel, slide ' + n); }) })
       ] },
     { id: '1.2', ch: 1, title: 'Jupiter turns 7', line: 'Jupiter’s seven-day birthday, where each day unlocked a new illustrated island and a new reward. I led the art direction and planned what went where and how each day should show up, across daily screens, home screen widgets, notifications, WhatsApp, RCS, email and a social carousel.',
@@ -133,8 +132,8 @@ window.JUPITER = (function () {
       cols: [[0], [1, 2]], maxH: 720,
       assets: [
         vid('3-2-sip', 'Payment success · UPI payment, Jewels and auto-invest, screen recording'),
-        img('32-elements', 'Payment success · Jewel shapes and cash note states'),
-        img('32-storyboard', 'Payment success · Animation storyboard')
+        img('32-storyboard', 'Payment success · Animation storyboard'),
+        img('32-elements', 'Payment success · Jewel shapes and cash note states')
       ] },
     { id: '4.1', ch: 4, title: 'Illustrations and icons', line: 'Product illustrations in Jupiter’s flat house style, for an insurance screen and the Christmas app icon. Alongside them, 99 icons for Hotels, Bus and Insurance, with the Hotels and Bus sets each drawn on one grid in five sizes.',
       tags: ['Bonds', 'App icon', 'Icons'],
@@ -167,7 +166,7 @@ window.JUPITER = (function () {
        above each page (the grid gets room for it). */
     { id: '5.1', ch: 5, title: 'Salary account rewards', line: 'Product handed me this screen to improve the visual look and feel, one that makes the page more exciting to use. I explored a completely new style for earnings, the monthly streak bonus and milestones, so the page feels rewarding to open. Scroll each screen to compare.',
       tags: ['Salary account', 'Rewards'],
-      rows: [2], keepRows: true, spread: true, maxH: 760,
+      rows: [2], keepRows: true, spread: true, fit: true, /* `fit`: as tall as the window allows */
       assets: [
         img('51-android', 'Salary account rewards · Before', { tag: 'Before', r: '540/1170', inline: true }),
         img('51-final', 'Salary account rewards · After', { tag: 'After', r: '540/1170', inline: true, more: [
@@ -175,7 +174,7 @@ window.JUPITER = (function () {
       ] },
     { id: '5.2', ch: 5, title: 'Rewards store', line: 'The same brief for the Rewards and Jewels store: a fresh visual style that makes it more exciting to browse. Travel offers, Jupiter exclusives, brand offers and products you can buy with Jewels each got a clearer section of their own. Scroll each screen to compare.',
       tags: ['Travel', 'Store', 'Jewels'],
-      rows: [2], keepRows: true, spread: true, maxH: 760,
+      rows: [2], keepRows: true, spread: true, fit: true, /* `fit`: as tall as the window allows */
       assets: [
         img('52-structure', 'Rewards store · Before', { tag: 'Before', r: '540/1170', inline: true }),
         img('52-store', 'Rewards store · After', { tag: 'After', r: '540/1170', inline: true, more: [

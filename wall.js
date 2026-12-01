@@ -242,6 +242,8 @@
       if (W <= 0) return;
       var gap = parseFloat(cs.columnGap) || 0;
       var T = W >= 1000 ? 480 : W >= 700 ? 400 : 340;
+      /* a case with `fit` makes its pages as tall as the window allows: the window less the sticky bar and 48px above and below */
+      var fitH = Math.max(480, window.innerHeight - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--rail-h')) || 64) - 96);
       var rs = g.recs.map(function (r) { return ratio(r.a.r); });
 
       /* `cols` stacks tiles in columns instead of rows: [[0], [1, 2]] is one tall tile beside two stacked ones.
@@ -252,27 +254,47 @@
       g.el.style.gridTemplateColumns = '';
       g.recs.forEach(function (r) { r.tile.style.gridColumn = ''; r.tile.style.gridRow = ''; });
       if (stacked) {
-        var rowGap = parseFloat(cs.rowGap) || 0, cols = g.c.cols;
+        var rowGap = parseFloat(cs.rowGap) || 0;
+        /* an entry in a column is one tile, or a list of tiles that sit side by side as one row of that stack:
+           [[0], [1, [2, 3]]] is a tall tile beside a column holding tile 1 with tiles 2 and 3 side by side under it */
+        var cols = g.c.cols.map(function (c) { return c.map(function (it) { return [].concat(it); }); });
         var depth = Math.max.apply(null, cols.map(function (c) { return c.length; }));
+        var rsum = function (it) { return it.reduce(function (s, k) { return s + rs[k]; }, 0); };
         var colW = function (col, H) {
-          if (col.length === 1) return H * rs[col[0]];
-          var inv = col.reduce(function (s, k) { return s + 1 / rs[k]; }, 0);
-          return (H - rowGap * (col.length - 1)) / inv;
+          if (col.length === 1 && col[0].length === 1) return H * rs[col[0][0]];
+          var a = 0, b = 0; /* item height at column width w is w * (1 / ratios) - gaps / ratios; solve the stack for w */
+          col.forEach(function (it) { var S = rsum(it); a += 1 / S; b -= gap * (it.length - 1) / S; });
+          return (H - rowGap * (col.length - 1) - b) / a;
         };
         var total = function (H) { return cols.reduce(function (s, c) { return s + colW(c, H); }, 0) + gap * (cols.length - 1); };
         var H = g.c.maxH || T * 1.3;
         for (var tries = 0; tries < 80 && total(H) > W; tries++) H *= 0.97;
         var widths = cols.map(function (c) { return Math.floor(colW(c, H) * 100) / 100; });
+        /* a column with a side-by-side row takes one grid track per tile in it; the other tiles in it span them all */
+        var tracks = cols.map(function (c) { return Math.max.apply(null, c.map(function (it) { return it.length; })); });
+        var trackW = cols.map(function (c, ci) {
+          if (tracks[ci] === 1) return [widths[ci]];
+          var it = c.filter(function (x) { return x.length === tracks[ci]; })[0];
+          var h = (widths[ci] - gap * (it.length - 1)) / rsum(it);
+          return it.map(function (k) { return Math.floor(rs[k] * h * 100) / 100; });
+        });
+        var colWidth = trackW.map(function (t) { return t.reduce(function (s, x) { return s + x; }, 0) + gap * (t.length - 1); });
+        var start = [], next = 1;
+        tracks.forEach(function (t, ci) { start[ci] = next; next += t; });
         cols.forEach(function (col, ci) {
-          col.forEach(function (k, si) {
-            var tile = g.recs[k].tile;
-            tile.style.width = widths[ci] + 'px';
-            tile.style.height = (col.length === 1 ? H : widths[ci] / rs[k]) + 'px';
-            tile.style.gridColumn = String(ci + 1);
-            tile.style.gridRow = col.length === 1 && depth > 1 ? '1 / span ' + depth : String(si + 1);
+          col.forEach(function (it, si) {
+            var alone = col.length === 1 && it.length === 1;
+            var h = alone ? H : (colWidth[ci] - gap * (it.length - 1)) / rsum(it);
+            it.forEach(function (k, j) {
+              var tile = g.recs[k].tile;
+              tile.style.width = (it.length === 1 ? colWidth[ci] : Math.floor(rs[k] * h * 100) / 100) + 'px';
+              tile.style.height = h + 'px';
+              tile.style.gridColumn = it.length === 1 ? String(start[ci]) + (tracks[ci] > 1 ? ' / span ' + tracks[ci] : '') : String(start[ci] + j);
+              tile.style.gridRow = alone && depth > 1 ? '1 / span ' + depth : String(si + 1);
+            });
           });
         });
-        g.el.style.gridTemplateColumns = widths.map(function (w) { return w + 'px'; }).join(' ');
+        g.el.style.gridTemplateColumns = [].concat.apply([], trackW).map(function (w) { return w + 'px'; }).join(' ');
         return;
       }
       var rowH = function (from, n) {
@@ -301,8 +323,9 @@
       rows.forEach(function (row, ri) {
         var h = rowH(row[0], row[1]);
         if (row[1] === 1 && !explicit) h = Math.min(h, T * 1.6);
-        else if (ri === rows.length - 1 && h > T * 1.25) h = T * 1.25;
-        if (g.c.maxH) h = Math.min(h, g.c.maxH);
+        else if (ri === rows.length - 1 && h > T * 1.25 && !g.c.fit) h = T * 1.25;
+        if (g.c.fit) h = Math.min(h, fitH);
+        else if (g.c.maxH) h = Math.min(h, g.c.maxH);
         /* a case with `matchLast` keeps a lone trailing tile at the height of the row above, so it reads as the same card */
         if (explicit && g.c.matchLast && ri === rows.length - 1 && row[1] === 1 && ri > 0) h = heights[ri - 1];
         heights[ri] = h;
@@ -316,7 +339,7 @@
   }
   layout();
   if ('ResizeObserver' in window) new ResizeObserver(layout).observe(wall);
-  else window.addEventListener('resize', layout);
+  window.addEventListener('resize', layout); /* the fitted before / after pages follow the window's height as well as its width */
 
   /* ---------- video autoplay ----------
      A video plays once it is in view. With several in view they take turns in page order: each plays to its end, or for

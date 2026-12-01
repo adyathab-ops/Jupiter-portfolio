@@ -236,7 +236,7 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .case__head { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: baseline; gap: 8px 12px; margin: 0 0 var(--head-to-grid); }
 .case__id { color: var(--pink); font: 500 20px/28px var(--display); font-variant-numeric: tabular-nums; }
 .case__title { margin: 0; font: 500 20px/28px var(--display); }
-.case__line { grid-column: 1 / -1; max-width: 60ch; margin: 0; font: 400 16px/25.6px var(--text); color: var(--ink-soft); }
+.case__line { grid-column: 1 / -1; margin: 0; font: 400 16px/25.6px var(--text); color: var(--ink-soft); }
 /* My role / Credits / Impact: three equal columns between hairlines, so a missing one leaves its column empty */
 .case__meta { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; margin: 16px 0 0; padding: 20px 0; border-block: 1px solid var(--khaki-line); }
 .case__meta dt { font: 400 14px/20px var(--text); color: var(--ink-soft); }
@@ -278,6 +278,14 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   background: var(--paper); color: var(--ink); box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 .tile__tag--after { background: var(--ink); color: var(--paper); box-shadow: none; }
+/* wide screens: the labels sit beside the pair (Before to the left of its page, After to the right of its own), centred on the page's height.
+   The pages then get the whole height and the grid keeps 144px free at each end for the labels. Narrower screens keep them above. */
+@media (min-width: 1100px) {
+  .grid--tagged { padding-top: 0; padding-inline: 144px; }
+  .grid--tagged .tile__tag { top: 50%; left: auto; transform: translateY(-50%); }
+  .grid--tagged .tile__tag--before { right: calc(100% + 24px); }
+  .grid--tagged .tile__tag--after { left: calc(100% + 24px); }
+}
 /* a page that scrolls in its tile: a fade at the foot says there is more, until the end is reached */
 .tile--inline { cursor: pointer; } /* the whole page is the click target; it still scrolls with wheel or touch */
 .tile .media--inline {
@@ -369,7 +377,9 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   position: fixed; inset: 0; z-index: 100; background: var(--paper);
   display: grid; grid-template-rows: auto minmax(0, 1fr); grid-auto-rows: auto; gap: 16px;
   padding: 24px var(--page-x) 32px;
+  --lb-reserve: 180px; /* top bar, title, gaps and padding */
 }
+.lb--strip { --lb-reserve: 320px; } /* plus the adapts strip */
 .lb__top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .lb__switch { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--sand); box-shadow: inset 0 0 0 1px var(--khaki-line); }
 .lb__switch button {
@@ -379,7 +389,8 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .lb__switch button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
 .lb__count { font: 500 14px/22.4px var(--text); color: var(--ink-soft); font-variant-numeric: tabular-nums; }
 .lb__stage { position: relative; display: grid; place-items: center; min-height: 0; }
-.lb__media .media { height: min(60svh, calc(80vw / var(--rn))); width: auto; max-width: 80vw; }
+/* the asset fills the window: its height is whatever is left once the top bar, the title and (when there is one) the adapts strip are taken out */
+.lb__media .media { height: min(calc(100svh - var(--lb-reserve)), calc(80vw / var(--rn))); width: auto; max-width: 80vw; }
 .lb__nav { position: absolute; top: 50%; transform: translateY(-50%); }
 .lb__nav:active { transform: translateY(-50%) scale(0.97); }
 .lb__nav--prev { left: 0; }
@@ -390,7 +401,7 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .lb__id { margin-right: 12px; color: var(--pink); }
 
 /* tall pages: the wall shows the top of the page, the viewer scrolls the whole thing inside its frame */
-.lb__media .media--scroll { height: min(70svh, 1100px); width: min(80vw, 420px); max-width: 80vw; overflow-y: auto; overscroll-behavior: contain; background: var(--sand); }
+.lb__media .media--scroll { height: min(calc(100svh - var(--lb-reserve)), 1400px); width: min(80vw, 520px); max-width: 80vw; overflow-y: auto; overscroll-behavior: contain; background: var(--sand); }
 .media--scroll img { position: relative; inset: auto; width: 100%; height: auto; display: block; }
 .media--scroll .media__badge, .media--scroll .media__label { display: none; }
 .lb__foot > * { min-width: 0; }
@@ -416,8 +427,6 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .lb__member[aria-current="true"] .lb__mthumb { border-color: var(--pink); box-shadow: 0 0 0 2px var(--pink); }
 .lb__member[aria-current="true"] .lb__mname { color: var(--ink); }
 .lb__member:focus-visible .lb__mthumb { outline: 2px solid var(--ink); outline-offset: 2px; }
-.lb--strip .lb__media .media { height: min(46svh, calc(80vw / var(--rn))); }
-.lb--strip .lb__media .media--scroll { height: min(46svh, 1100px); }
 @keyframes rise { from { opacity: 0; transform: translateY(24px); } }
 ::view-transition-group(asset) { animation-duration: 560ms; animation-timing-function: var(--ease-out); }
 
