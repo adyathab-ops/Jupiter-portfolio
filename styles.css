@@ -237,6 +237,13 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .case__id { color: var(--pink); font: 500 20px/28px var(--display); font-variant-numeric: tabular-nums; }
 .case__title { margin: 0; font: 500 20px/28px var(--display); }
 .case__line { grid-column: 1 / -1; max-width: 60ch; margin: 0; font: 400 16px/25.6px var(--text); color: var(--ink-soft); }
+/* My role / Credits / Impact: three equal columns between hairlines, so a missing one leaves its column empty */
+.case__meta { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 32px; margin: 16px 0 0; padding: 20px 0; border-block: 1px solid var(--khaki-line); }
+.case__meta dt { font: 400 14px/20px var(--text); color: var(--ink-soft); }
+.case__meta dd { margin: 4px 0 0; font: 400 16px/24px var(--text); }
+.case__meta dd.case__impact { font-weight: 500; }
+@media (max-width: 809px) { .case__meta { grid-template-columns: minmax(0, 1fr); } }
+
 /* one gap for both directions, so the space between neighbours is the same sideways and downwards, everywhere */
 .grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--gap); }
 /* before / after: the free width is shared equally, so the space at both ends equals the space between the two pages */

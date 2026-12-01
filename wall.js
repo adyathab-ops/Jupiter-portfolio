@@ -141,6 +141,21 @@
       box.querySelector('.case__id').textContent = c.id;
       box.querySelector('.case__title').textContent = c.title;
       box.querySelector('.case__line').textContent = c.line;
+      /* My role / Credits / Impact row, between the description and the assets; any part can be left out */
+      if (c.meta) {
+        var dl = document.createElement('dl');
+        dl.className = 'case__meta';
+        [['My role', c.meta.role], ['Credits', c.meta.credits], ['Impact', c.meta.impact, 'impact']].forEach(function (m) {
+          var lines = [].concat(m[1] || []);
+          if (!lines.length) return;
+          var item = document.createElement('div'), dt = document.createElement('dt'), dd = document.createElement('dd');
+          dt.textContent = m[0];
+          lines.forEach(function (t, k) { if (k) dd.appendChild(document.createElement('br')); dd.appendChild(document.createTextNode(t)); });
+          if (m[2]) dd.className = 'case__' + m[2];
+          item.appendChild(dt); item.appendChild(dd); dl.appendChild(item);
+        });
+        box.querySelector('.case__head').appendChild(dl);
+      }
       var grid = box.querySelector('.grid');
       if (c.assets.some(function (a) { return a.tag; })) grid.classList.add('grid--tagged'); /* room above for the Before / After labels */
       if (c.spread) grid.classList.add('grid--spread'); /* tiles share the free width equally: same space at both ends and between */
