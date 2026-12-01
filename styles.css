@@ -6,6 +6,7 @@
 @font-face { font-family: "Inter"; src: url("fonts/inter-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("fonts/inter-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
 @font-face { font-family: "Inter"; src: url("fonts/inter-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Sora"; src: url("fonts/sora-300.woff2") format("woff2"); font-weight: 300; font-display: swap; }
 @font-face { font-family: "Sora"; src: url("fonts/sora-700.woff2") format("woff2"); font-weight: 700; font-display: swap; }
 
 :root {
@@ -34,8 +35,7 @@
   --page-x: 72px;
   --rail-h: 64px;
   /* spacing steps: each level roughly doubles the one below it */
-  --gap-row: 32px;
-  --gap-col: 24px;
+  --gap: 40px;
   --head-to-grid: 40px;
   --case-gap: 128px;
   --chapter-gap: 200px;
@@ -78,16 +78,96 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 }
 .site-nav a:hover svg, .site-nav a:focus-visible svg { stroke-dashoffset: 0; }
 
-/* ---------- Hero: headline and description only ---------- */
-.case-head { margin: 0 var(--page-x); }
+/* ---------- Hero: headline, description and decor ----------
+   Designed at 1296 wide (web) and 280 wide (mobile). --u is one design pixel: it equals
+   panel-width / design-width, so everything (type, spacing, decor) scales together with the panel
+   and is capped at its design size on wider screens. Decor is pinned to the nearest edge. */
+.case-head { margin: 0 var(--page-x); container-type: inline-size; }
 .hero {
-  display: grid; justify-items: center; gap: 32px; padding: 112px 56px 120px; text-align: center;
-  background: var(--jup-night); color: var(--jup-blush); border-radius: 20px;
+  --u: min(calc(100cqi / 1296), 1.25px);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; justify-items: center; text-align: center;
+  padding: calc(116.5 * var(--u)) 24px calc(146.5 * var(--u));
+  background: #071613; color: #fff; border-radius: calc(32 * var(--u));
 }
-.hero__copy { display: grid; justify-items: center; gap: 32px; max-width: 880px; }
-.hero h1 { margin: 0; font: 500 80px/1.08 var(--display); letter-spacing: -0.01em; text-wrap: balance; }
-.hero__logo { display: block; height: 0.8em; width: auto; margin: 0 auto 0.12em; }
-.hero p { margin: 0; max-width: 46ch; font: 400 22px/34px var(--text); color: rgba(255, 245, 245, 0.82); text-wrap: pretty; }
+.hero__copy { position: relative; z-index: 1; display: grid; justify-items: center; gap: calc(22 * var(--u)); width: 100%; }
+.hero h1 {
+  margin: 0; display: grid; justify-items: center; gap: calc(22 * var(--u));
+  font: 300 max(calc(88 * var(--u)), 40px)/1.05 "Sora", var(--display); letter-spacing: -0.02em; text-wrap: balance;
+}
+.hero__logo { display: block; width: max(calc(230 * var(--u)), 112px); height: auto; }
+.hero p {
+  margin: 0; max-width: max(calc(776 * var(--u)), 34ch);
+  font: 400 max(calc(20 * var(--u)), 16px)/1.5 var(--text); color: rgba(255, 255, 255, 0.9); text-wrap: pretty;
+}
+
+.hero__art { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.hero__art--mobile { display: none; }
+/* A decor piece: sized/positioned in design pixels through --w --h and --l/--r/--t/--b (unset = auto). */
+.deco {
+  position: absolute; opacity: var(--o, 1);
+  left: calc(var(--l) * var(--u)); right: calc(var(--r) * var(--u));
+  top: calc(var(--t) * var(--u)); bottom: calc(var(--b) * var(--u));
+  width: calc(var(--w) * var(--u)); height: calc(var(--h, var(--w)) * var(--u));
+  transform: rotate(var(--rot, 0deg)) scaleX(var(--fx, 1));
+}
+.deco > span { position: absolute; inset: var(--in, 0); }
+.deco img { display: block; width: 100%; height: 100%; }
+.deco--beam { height: auto; }
+.deco--spin img { transform: rotate(90deg); }
+.deco--squig { --w: 72.469; --h: 52.027; --in: -6.34% -1.23% 0 -4.55%; }
+.deco--sparkle { --w: 25.05; --h: 25; }
+.deco--sparkle-sm { --w: 17.23; --h: 17.2; }
+.deco--rosette { --in: 1.16% 3.33%; }
+.deco--pro {
+  --w: 119.285; --h: 53.992; box-sizing: border-box; background: #000301;
+  border: calc(2.511 * var(--u)) solid #ffb1bb; border-radius: calc(51.481 * var(--u));
+}
+.deco--pro > span {
+  inset: auto; left: calc(23.6 * var(--u)); top: calc(9.29 * var(--u)); width: calc(81.856 * var(--u)); height: calc(36.855 * var(--u));
+  background: linear-gradient(to bottom, #ffb1bb, #e93d53);
+  -webkit-mask: url("assets/hero/pro-mask.svg") no-repeat calc(2.605 * var(--u)) calc(4.5 * var(--u)) / calc(73.117 * var(--u)) auto;
+  mask: url("assets/hero/pro-mask.svg") no-repeat calc(2.605 * var(--u)) calc(4.5 * var(--u)) / calc(73.117 * var(--u)) auto;
+}
+/* Web decor (1296 × 526) */
+.w-b1 { --w: 278.848; --l: 116.15; --t: -45; --b: -16; --o: .38; --in: -0.38% -16.85% -0.86% -16.93%; }
+.w-b2 { --w: 299.152; --l: -260; --t: -60; --b: -3; --o: .38; --fx: -1; --in: -0.7% -15.59% -0.7% -13.97%; }
+.w-b3 { --w: 278.718; --r: -238.718; --t: -47; --b: -33; --o: .38; --in: -0.36% -16.82% -0.36% -16.93%; }
+.w-b4 { --w: 299; --r: 117; --t: -60; --b: -24; --o: .38; --fx: -1; --in: -0.65% -15.64% -0.65% -13.98%; }
+.w-squig-a { --l: 77.53; --t: 120; --fx: -1; }
+.w-squig-b { --r: 148.59; --t: 155.9; --rot: 10deg; }
+.w-spk-1 { --l: 225; --t: 95; }
+.w-spk-2 { --l: 92.8; --t: 200; }
+.w-spk-3 { --r: 276; --t: 110; }
+.w-rosette { --w: 109.851; --l: -31.79; --b: 43.94; --rot: 12deg; }
+.w-gemini { --w: 97.076; --r: 163.92; --b: 88.92; }
+.w-burst { --w: 104.423; --r: -40.42; --b: 29.58; }
+.w-pro { --l: 27.7; --b: 50.39; --rot: 14deg; }
+/* Mobile decor (280 × 460), all pinned to the bottom edge */
+.m-b1 { --w: 138; --l: -26; --t: 156.11; --b: -54; --o: .35; --in: -0.36% -16.26% -0.38% -16.28%; }
+.m-b2 { --w: 142; --r: 8; --t: 150; --b: -20; --o: .35; --fx: -1; --in: -0.5% -15.74% -0.79% -14.04%; }
+.m-squig-a { --w: 36.235; --h: 26.013; --l: 19; --b: 158.99; --fx: -1; }
+.m-squig-b { --w: 36.235; --h: 26.013; --r: 14.3; --b: 159.04; --rot: 10deg; }
+.m-spk-1 { --w: 15.414; --h: 15.387; --l: 0.62; --b: 168.6; }
+.m-spk-2 { --w: 15.414; --h: 15.387; --r: 67.97; --b: 138.62; }
+.m-pro { --l: -32.3; --b: 24.39; --rot: 14deg; }
+.m-rosette { --w: 59.919; --l: 32.57; --b: 60.51; --rot: 12deg; --in: 2.12% 4.07%; }
+.m-gemini { --w: 53.392; --r: 56.61; --b: 18.61; }
+.m-calendar { --w: 113.666; --r: -47.25; --b: 10.75; --rot: -12deg; }
+
+@media (max-width: 809px) {
+  .hero {
+    --u: min(calc(100cqi / 280), 1.5px);
+    padding: calc(46 * var(--u)) calc(20 * var(--u)) calc(188 * var(--u));
+    border-radius: calc(24 * var(--u));
+  }
+  .hero__copy { gap: calc(12 * var(--u)); }
+  .hero h1 { gap: calc(12 * var(--u)); font-size: max(calc(36 * var(--u)), 32px); }
+  .hero__logo { width: max(calc(110 * var(--u)), 96px); }
+  .hero p { max-width: calc(236 * var(--u)); min-width: min(100%, 30ch); font-size: max(calc(12.5 * var(--u)), 14px); color: rgba(255, 255, 255, 0.72); }
+  .hero__art--web { display: none; }
+  .hero__art--mobile { display: block; }
+}
 
 /* ---------- Chapter rail (approved structure) ---------- */
 .railbar {
@@ -157,7 +237,11 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 .case__id { color: var(--pink); font: 500 20px/28px var(--display); font-variant-numeric: tabular-nums; }
 .case__title { margin: 0; font: 500 20px/28px var(--display); }
 .case__line { grid-column: 1 / -1; max-width: 60ch; margin: 0; font: 400 16px/25.6px var(--text); color: var(--ink-soft); }
-.grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--gap-row) var(--gap-col); }
+/* one gap for both directions, so the space between neighbours is the same sideways and downwards, everywhere */
+.grid { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: center; gap: var(--gap); }
+/* before / after: the free width is shared equally, so the space at both ends equals the space between the two pages */
+.grid--spread { justify-content: space-evenly; padding-inline: var(--gap); }
+@media (max-width: 809px) { .grid--spread { padding-inline: 0; } } /* phones: the pair fills the width */
 /* a case with `cols`: tall tile beside stacked ones; wall.js sets the column widths and each tile's grid cell */
 .grid--cols { display: grid; justify-content: center; align-items: start; }
 .tile {
@@ -217,6 +301,10 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   .tile:hover { transform: translate(-4px, -4px); box-shadow: 16px 14px 0 0 var(--khaki-shadow); }
   .tile:hover .media { border-color: #cfcab2; }
 }
+/* a before / after page scrolls inside its tile, so it does not lift or cast a shadow. Keyboard focus gets an outline instead. */
+.tile--inline:hover, .tile--inline:focus-visible, .tile--inline:active { transform: none; box-shadow: none; }
+.tile--inline:hover .media, .tile--inline:focus-visible .media { border-color: var(--khaki-line); }
+.tile--inline:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
 /* ---------- Media placeholders (swap for real exports) ---------- */
 .media {
@@ -329,26 +417,22 @@ html { scrollbar-color: var(--khaki-line) transparent; }
 /* ---------- Footer ---------- */
 .pn {
   display: flex; justify-content: space-between; gap: 24px; flex-wrap: wrap;
-  max-width: calc(var(--wall-w) + 2 * var(--page-x)); margin: 0 auto; padding: 0 var(--page-x);
+  max-width: calc(var(--wall-w) + 2 * var(--page-x)); margin: 0 auto; padding: 0 var(--page-x) 96px;
 }
 .pn a { display: inline-flex; align-items: center; gap: 12px; font: 700 20px/28px "Sora", var(--text); text-decoration: none; }
 .pn a:hover { color: var(--rose); }
 .pn__next { margin-left: auto; text-align: right; }
-.site-foot { padding: 96px var(--page-x) 48px; text-align: center; font: 400 20px/28px var(--text); }
 .noscript { max-width: 1040px; margin: 48px auto; padding: 0 var(--page-x); font: 400 20px/32px var(--text); }
 
 /* ---------- Tablet (Framer 810–1279) ---------- */
 @media (max-width: 1279px) {
-  :root { --page-x: 40px; --chapter-gap: 160px; --case-gap: 104px; }
-  .hero { padding: 88px 48px 96px; }
-  .hero h1 { font-size: 60px; }
-  .hero p { font-size: 20px; line-height: 32px; }
+  :root { --page-x: 40px; --gap: 32px; --chapter-gap: 160px; --case-gap: 104px; }
 }
 
 /* ---------- Mobile (Framer ≤809) ---------- */
 @media (max-width: 809px) {
   .grid--tagged { padding-top: 36px; }
-  .tile__tag { top: -36px; padding: 2px 12px; font-size: 14px; line-height: 20px; }  :root { --page-x: 20px; --rail-h: 56px; --gap-row: 20px; --gap-col: 12px; --head-to-grid: 24px; --case-gap: 72px; --chapter-gap: 112px; }
+  .tile__tag { top: -36px; padding: 2px 12px; font-size: 14px; line-height: 20px; }  :root { --page-x: 20px; --rail-h: 56px; --gap: 20px; --head-to-grid: 24px; --case-gap: 72px; --chapter-gap: 112px; }
   .site-head { justify-content: space-between; padding: 16px var(--page-x); position: relative; }
   .site-head__brand { display: block; font: 500 18px/28.8px var(--text); text-decoration: none; color: #000; }
   .site-head__menu {
@@ -365,11 +449,6 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   .site-nav__sep { display: none; }
   .site-nav a { padding: 12px 16px; }
   .site-nav a svg { left: 16px; transform: none; bottom: 6px; }
-
-  .hero { padding: 56px 24px 64px; gap: 16px; border-radius: 16px; }
-  .hero__copy { gap: 16px; }
-  .hero h1 { font-size: 36px; line-height: 40px; }
-  .hero p { font-size: 15px; line-height: 24px; }
 
   .railbar { grid-template-columns: auto minmax(0, 1fr); gap: 8px; margin-top: 24px; padding: 0 var(--page-x); }
   .railbar__spacer { display: none; }
@@ -431,7 +510,7 @@ html { scrollbar-color: var(--khaki-line) transparent; }
   .lb--page .lb__foot { padding: 16px var(--page-x) 0; }
 
   .pn a { font-size: 16px; line-height: 22.4px; }
-  .site-foot { padding-top: 64px; font-size: 16px; line-height: 19.2px; }
+  .pn { padding-bottom: 64px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

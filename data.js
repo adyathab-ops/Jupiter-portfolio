@@ -23,7 +23,7 @@ window.JUPITER = (function () {
   var dir = function (file) { return 'assets/ch' + file.charAt(0) + '/'; };
   var tall = function (file) { var d = S.img[file]; return !!d && d[1] / d[0] >= 2.5; };
   var img = function (file, l, o) {
-    var IQ = '?v=4'; /* same idea as VQ below: re-exported images keep their names */
+    var IQ = '?v=5'; /* same idea as VQ below: re-exported images keep their names */
     return Object.assign({ t: 'img', r: size(S.img[file]), nr: size(S.img[file]), l: l, src: dir(file) + 'tile/' + file + '.webp' + IQ, tile: dir(file) + 'tile/' + file + '.webp' + IQ,
       full: dir(file) + 'viewer/' + file + '.webp' + IQ, thumb: dir(file) + 'thumb/' + file + '.webp' + IQ }, tall(file) ? { scroll: true } : {}, o || {});
   };
@@ -110,31 +110,17 @@ window.JUPITER = (function () {
       ] },
     { id: '3.1', ch: 3, title: 'Edge+ in the app', line: 'One template, a run of offers, every in-app space.',
       tags: ['Home screen', 'Pop-ups', 'CRM'],
-      rows: [4, 4, 1], matchLast: true,
+      rows: [3, 3],
       assets: [
         grp(C('Free JioHotstar', '31-l1-aw', 'Activation widget'), [
           C('Free JioHotstar', '31-l1-spotlight', 'Spotlight card'), C('Free JioHotstar', '31-l1-launch', 'Product launch widget'),
           C('Free JioHotstar', '31-l1-bento-s1', 'Bento tile, S (1)'), C('Free JioHotstar', '31-l1-bento-s2', 'Bento tile, S (2)'),
           C('Free JioHotstar', '31-l1-bento-l', 'Bento tile, L'), C('Free JioHotstar', '31-l1-psm', 'PSM card'), C('Free JioHotstar', '31-l1-popup', 'Pop-up banner')]),
-        grp(C('Free Amazon Prime Lite', '31-l2-aw', 'Activation widget'), [
-          C('Free Amazon Prime Lite', '31-l2-spotlight', 'Spotlight card'), C('Free Amazon Prime Lite', '31-l2-nba', 'NBA banner'),
-          C('Free Amazon Prime Lite', '31-l2-launch', 'Product launch widget'), C('Free Amazon Prime Lite', '31-l2-bento-m', 'Bento tile, M'),
-          C('Free Amazon Prime Lite', '31-l2-bento-l', 'Bento tile, L'), C('Free Amazon Prime Lite', '31-l2-bento-s', 'Bento tile, S'),
-          C('Free Amazon Prime Lite', '31-l2-psm', 'PSM card'), C('Free Amazon Prime Lite', '31-l2-psm-small', 'PSM card, small'),
-          C('Free Amazon Prime Lite', '31-l2-cvp', 'CVP list item'), C('Free Amazon Prime Lite', '31-l2-notif', 'Notification card'),
-          C('Free Amazon Prime Lite', '31-l2-offer', 'Offer details banner'), C('Free Amazon Prime Lite', '31-l2-whatsapp', 'WhatsApp banner'),
-          C('Free Amazon Prime Lite', '31-l2-rcs', 'RCS banner')]),
-        grp(C('Jewels, Jupiter Store', '31-l3-aw', 'Activation widget'), [
-          C('Jewels, Jupiter Store', '31-l3-offer', 'Offer details banner'), C('Jewels, Jupiter Store', '31-l3-page', 'Offer details page')]),
         grp(C("Valentine's special", '31-l4-aw', 'Activation widget'), [
           C("Valentine's special", '31-l4-offer', 'Offer details banner'), C("Valentine's special", '31-l4-page', 'Offer details page'),
           C("Valentine's special", '31-l4-rcs', 'RCS banner'), C("Valentine's special", '31-l4-emailer', 'Emailer, alternate')]),
         grp(C('Sankranti digital gold', '31-l5-aw', 'Activation widget'), [
           C('Sankranti digital gold', '31-l5-offer', 'Offer details banner'), C('Sankranti digital gold', '31-l5-whatsapp', 'WhatsApp banner')]),
-        grp(C('Apple TV referral', '31-l6-aw', 'Activation widget'), [
-          C('Apple TV referral', '31-l6-spotlight', 'Spotlight card'), C('Apple TV referral', '31-l6-launch', 'Product launch widget'),
-          C('Apple TV referral', '31-l6-popup', 'Pop-up banner'), C('Apple TV referral', '31-l6-teaser', 'Teaser landing page'),
-          C('Apple TV referral', '31-l6-referral', 'Referral landing page')]),
         C('Rewards Royale', '31-l7-aw', 'Activation widget'),
         grp(C('Home screen templates', '31-l7-spotlight', 'Spotlight card, flights'), [
           C('Home screen templates', '31-l7-spotlight-2', 'Spotlight card, PRO'),
@@ -149,8 +135,11 @@ window.JUPITER = (function () {
       ] },
     { id: '3.2', ch: 3, title: 'Payment success', line: 'A routine confirmation, made a small win.',
       tags: ['UPI', 'Jewels', 'Auto-invest'],
+      cols: [[0], [1, 2]], maxH: 720,
       assets: [
-        vid('3-2-sip', 'Payment success · UPI payment, Jewels and auto-invest, screen recording')
+        vid('3-2-sip', 'Payment success · UPI payment, Jewels and auto-invest, screen recording'),
+        img('32-elements', 'Payment success · Jewel shapes and cash note states'),
+        img('32-storyboard', 'Payment success · Animation storyboard')
       ] },
     { id: '4.1', ch: 4, title: 'Illustrations', line: 'A flat house style for products and the app icon.',
       tags: ['Bonds', 'App icon'],
@@ -176,7 +165,7 @@ window.JUPITER = (function () {
        above each page (the grid gets room for it). */
     { id: '5.1', ch: 5, title: 'Salary account rewards', line: 'Earnings, streak bonus and milestones at a glance. Scroll each screen to compare.',
       tags: ['Salary account', 'Rewards'],
-      rows: [2], keepRows: true, maxH: 680,
+      rows: [2], keepRows: true, spread: true, maxH: 760,
       assets: [
         img('51-android', 'Salary account rewards · Before', { tag: 'Before', r: '540/1170', inline: true }),
         img('51-final', 'Salary account rewards · After', { tag: 'After', r: '540/1170', inline: true, more: [
@@ -184,7 +173,7 @@ window.JUPITER = (function () {
       ] },
     { id: '5.2', ch: 5, title: 'Rewards store', line: 'Travel, brand offers and Jewels products, sectioned. Scroll each screen to compare.',
       tags: ['Travel', 'Store', 'Jewels'],
-      rows: [2], keepRows: true, maxH: 680,
+      rows: [2], keepRows: true, spread: true, maxH: 760,
       assets: [
         img('52-structure', 'Rewards store · Before', { tag: 'Before', r: '540/1170', inline: true }),
         img('52-store', 'Rewards store · After', { tag: 'After', r: '540/1170', inline: true, more: [

@@ -15,7 +15,8 @@
   <!-- Launch: add og:image and canonical once the github.io URL is known, and the analytics script here. -->
   <link rel="preload" href="fonts/nohemi-500.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-400.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=30">
+  <link rel="preload" href="fonts/sora-300.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css?v=33">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -35,16 +36,43 @@
       <svg class="site-nav__sep" aria-hidden="true"><use href="#i-sep"/></svg>
       <a href="https://adyatha.framer.website/about">ABOUT<svg aria-hidden="true"><use href="#i-underline"/></svg></a>
       <svg class="site-nav__sep" aria-hidden="true"><use href="#i-sep"/></svg>
-      <a href="https://drive.google.com/file/d/1oeTA2hXGQNlvhAdGGicsU7XjTBb3CYfn/view?usp=sharing">RESUME<svg aria-hidden="true"><use href="#i-underline"/></svg></a>
+      <a href="https://drive.google.com/file/d/1eMFVQR8jMOyVrhtpeE4wIypZgPpjA2ui/view?usp=sharing">RESUME<svg aria-hidden="true"><use href="#i-underline"/></svg></a>
     </nav>
   </header>
 
   <main>
     <div class="case-head">
       <section class="hero" aria-labelledby="caseTitle">
+        <div class="hero__art hero__art--web" aria-hidden="true">
+          <span class="deco deco--beam w-b1"><span><img src="assets/hero/w-beam-1.svg" alt=""></span></span>
+          <span class="deco deco--beam w-b2"><span><img src="assets/hero/w-beam-2.svg" alt=""></span></span>
+          <span class="deco deco--beam w-b3"><span><img src="assets/hero/w-beam-3.svg" alt=""></span></span>
+          <span class="deco deco--beam w-b4"><span><img src="assets/hero/w-beam-4.svg" alt=""></span></span>
+          <span class="deco deco--squig w-squig-a"><span><img src="assets/hero/w-squiggle-a.svg" alt=""></span></span>
+          <span class="deco deco--squig w-squig-b"><span><img src="assets/hero/w-squiggle-b.svg" alt=""></span></span>
+          <span class="deco deco--sparkle deco--spin w-spk-1"><span><img src="assets/hero/w-sparkle.svg" alt=""></span></span>
+          <span class="deco deco--sparkle-sm deco--spin w-spk-2"><span><img src="assets/hero/w-sparkle-sm.svg" alt=""></span></span>
+          <span class="deco deco--sparkle deco--spin w-spk-3"><span><img src="assets/hero/w-sparkle.svg" alt=""></span></span>
+          <span class="deco deco--rosette w-rosette"><span><img src="assets/hero/w-rosette.svg" alt=""></span></span>
+          <span class="deco w-gemini"><span><img src="assets/hero/w-gemini.svg" alt=""></span></span>
+          <span class="deco w-burst"><span><img src="assets/hero/w-burst.svg" alt=""></span></span>
+          <span class="deco deco--pro w-pro"><span></span></span>
+        </div>
+        <div class="hero__art hero__art--mobile" aria-hidden="true">
+          <span class="deco deco--beam m-b1"><span><img src="assets/hero/m-beam-1.svg" alt="" loading="lazy"></span></span>
+          <span class="deco deco--beam m-b2"><span><img src="assets/hero/m-beam-2.svg" alt="" loading="lazy"></span></span>
+          <span class="deco m-squig-a" style="--in:-6.34% -1.23% 0 -4.55%"><span><img src="assets/hero/m-squiggle-a.svg" alt="" loading="lazy"></span></span>
+          <span class="deco m-squig-b" style="--in:-6.34% -1.23% 0 -4.55%"><span><img src="assets/hero/m-squiggle-b.svg" alt="" loading="lazy"></span></span>
+          <span class="deco deco--spin m-spk-1"><span><img src="assets/hero/m-sparkle.svg" alt="" loading="lazy"></span></span>
+          <span class="deco deco--spin m-spk-2"><span><img src="assets/hero/m-sparkle.svg" alt="" loading="lazy"></span></span>
+          <span class="deco m-rosette"><span><img src="assets/hero/m-rosette.svg" alt="" loading="lazy"></span></span>
+          <span class="deco m-gemini"><span><img src="assets/hero/m-gemini.svg" alt="" loading="lazy"></span></span>
+          <span class="deco m-calendar"><span><img src="assets/hero/m-calendar.svg" alt="" loading="lazy"></span></span>
+          <span class="deco deco--pro m-pro"><span></span></span>
+        </div>
         <div class="hero__copy">
-          <h1 id="caseTitle"><img class="hero__logo" src="assets/brand/jupiter-logo.svg" alt="Jupiter" width="112" height="33">Campaigns at Scale</h1>
-          <p>In-app creatives, CRM campaigns and performance ads for a fintech app used by millions, designed as one system across every channel.</p>
+          <h1 id="caseTitle"><img class="hero__logo" src="assets/hero/wordmark.svg" alt="Jupiter" width="230" height="67">Campaigns at Scale</h1>
+          <p>Creative lead for Jupiter’s in-app spaces, CRM campaigns, product illustrations and UI refreshes, designed as one system for an app used by millions.</p>
         </div>
       </section>
     </div>
@@ -65,7 +93,6 @@
       <a href="https://adyatha.framer.website/"><svg aria-hidden="true"><use href="#i-arrow-l"/></svg>All projects</a>
       <a class="pn__next" href="https://adyatha.framer.website/8club-onboarding-video">Next up: 8 CLUB Onboarding Video<svg aria-hidden="true"><use href="#i-arrow-r"/></svg></a>
     </nav>
-    <p class="site-foot">©2024 portfolio by Adyatha Bhat</p>
   </footer>
 
   <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Asset viewer" hidden>
@@ -90,11 +117,11 @@
 
   <script src="assets/ch1/manifest.js?v=30"></script>
   <script src="assets/ch2/manifest.js?v=30"></script>
-  <script src="assets/ch3/manifest.js?v=30"></script>
+  <script src="assets/ch3/manifest.js?v=32"></script>
   <script src="assets/ch4/manifest.js?v=30"></script>
   <script src="assets/ch5/manifest.js?v=30"></script>
   <script src="assets/ch6/manifest.js?v=30"></script>
-  <script src="data.js?v=30"></script>
-  <script src="wall.js?v=30"></script>
+  <script src="data.js?v=32"></script>
+  <script src="wall.js?v=33"></script>
 </body>
 </html>

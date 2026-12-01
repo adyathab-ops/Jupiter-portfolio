@@ -143,6 +143,7 @@
       box.querySelector('.case__line').textContent = c.line;
       var grid = box.querySelector('.grid');
       if (c.assets.some(function (a) { return a.tag; })) grid.classList.add('grid--tagged'); /* room above for the Before / After labels */
+      if (c.spread) grid.classList.add('grid--spread'); /* tiles share the free width equally: same space at both ends and between */
       var g = { el: grid, c: c, recs: [] };
 
       c.assets.forEach(function (a, j) {
@@ -221,9 +222,9 @@
      rows automatically toward a target height. */
   function layout() {
     grids.forEach(function (g) {
-      var W = g.el.clientWidth;
-      if (!W) return;
       var cs = getComputedStyle(g.el);
+      var W = g.el.clientWidth - (parseFloat(cs.paddingLeft) || 0) - (parseFloat(cs.paddingRight) || 0); /* content box */
+      if (W <= 0) return;
       var gap = parseFloat(cs.columnGap) || 0;
       var T = W >= 1000 ? 480 : W >= 700 ? 400 : 340;
       var rs = g.recs.map(function (r) { return ratio(r.a.r); });
